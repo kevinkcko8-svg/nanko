@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 import {spawnSync} from 'node:child_process';
-for(const name of ['app.js','scripts/build.mjs']){const result=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(result.status,0,name+': '+result.stderr);}
+for(const name of ['app.js','scripts/build.mjs','assets/explore.js']){const result=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(result.status,0,name+': '+result.stderr);}
 const entries=JSON.parse(read('site-data.json')).dynasties.flatMap(d=>d.chronicles.flatMap(c=>c.entries));
 const dynasties=JSON.parse(read('site-data.json')).dynasties;
 for(const d of dynasties)for(const c of d.chronicles){assert.ok(read('contents.html').includes(c.name),'missing chronicle group '+c.name);if(c.title)assert.ok(read('contents.html').includes(c.title),'missing chronicle theme '+c.title);}
@@ -34,7 +34,7 @@ for(const e of entries){
 }
 const index=JSON.parse(read('assets/search-index.json'));
 assert.equal(index.length,entries.reduce((n,e)=>n+e.sections.reduce((m,s)=>m+1+(s.sources||[]).length,0),0));
-assert.equal((read('sitemap.xml').match(/<loc>/g)||[]).length,files.length+1);
+assert.equal((read('sitemap.xml').match(/<loc>/g)||[]).length,files.length+2);
 assert.ok(read('sitemap.xml').includes('https://kevinkcko8-svg.github.io/nanko/timeline.html'),'timeline missing from sitemap');
 assert.ok(read('index.html').includes('href="./timeline.html"'),'timeline missing from homepage navigation');
 assert.ok(fs.existsSync(path.join(root,'assets/timeline.js')),'timeline JavaScript missing');
@@ -43,4 +43,8 @@ const timelineData=JSON.parse(read('timeline-data.json'));
 assert.ok(timelineData.entries && timelineData.entries['-841'] && timelineData.entries['-827'],'timeline entries missing');
 assert.ok(Object.keys(timelineData.entries).length >= 73,'published timeline appears incomplete');
 assert.match(read('editor.html'),/noindex,nofollow/);
+assert.ok(read('index.html').includes('href="./explore.html"'),'explorer missing from homepage');
+assert.ok(read('sitemap.xml').includes('https://kevinkcko8-svg.github.io/nanko/explore.html'),'explorer missing from sitemap');
+assert.match(read('explore.html'),/id="reignChart"/);
+assert.match(read('explore.html'),/id="personPanel"/);
 console.log(`PASS: ${files.length} pages, all local links/anchors, exact article/source preservation, ${index.length} searchable passages.`);
