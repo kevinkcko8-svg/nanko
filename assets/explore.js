@@ -93,9 +93,24 @@ const places={
 '陳':[370,305,'宛丘一帶'],'蔡':[296,375,'上蔡一帶'],'楚':[95,405,'江漢及其附近；楚都地望存疑'],
 '隨':[235,465,'漢東隨地一帶']
 };
-const regnal={'晉':{'鄂侯':-723,'哀侯':-717,'小子侯':-708,'侯緡':-704},'曲沃':{'武公':-715}};
+// 紀年以本站正文／年表為先，未明載者參《史記》卷十四〈十二諸侯年表〉。
+// 君位區段含即位之年，與正式元年未必相同；不可直接以區段起點當元年。
+const regnal={
+ '周':{'平王':-770,'桓王':-719,'莊王':-696},
+ '鄭':{'莊公':-743,'昭公':-696,'厲公':-700,'子亹':-694,'鄭子':-693},
+ '魯':{'隱公':-722,'桓公':-711,'莊公':-693},
+ '齊':{'僖公':-730,'襄公':-697},
+ '衛':{'桓公':-734,'宣公':-718,'惠公':-699,'黔牟':-695},
+ '楚':{'武王':-740,'文王':-689},
+ '宋':{'穆公':-728,'殤公':-719,'莊公':-710,'閔公':-691},
+ '晉':{'鄂侯':-723,'哀侯':-717,'小子侯':-708,'侯緡':-704},
+ '曲沃':{'莊伯':-730,'武公':-715}
+};
+// 特例：州吁當年自立而被殺，未及正式改元；鄭昭公第一次即位亦未及元年。
+// 衛惠公復位年依本站正文「與前通年凡十三年」，不另起元年。
+const regnalOverrides={'衛':{'州吁':{'-719':'州吁（自立）'},'惠公':{'-688':'惠公十三年（復位）'}},'鄭':{'昭公':{'-701':'昭公（即位）','-697':'昭公（復位）'}}};
 const numerals=['','一','二','三','四','五','六','七','八','九'];
-function reignName(state,name,y){const base=regnal[state]?.[name];if(base===undefined||y<base)return name;let n=y-base+1;let z=n===1?'元':n<10?numerals[n]:n<100?(n>=20?numerals[Math.floor(n/10)]:'')+'十'+numerals[n%10]:String(n);return name+z+'年';}
+function reignName(state,name,y){const special=regnalOverrides[state]?.[name]?.[y];if(special!==undefined)return special;const base=regnal[state]?.[name];if(base===undefined)return name+'（紀年待考）';if(y<base)return name+'（即位）';const n=y-base+1;const z=n===1?'元':n<10?numerals[n]:n<100?(n>=20?numerals[Math.floor(n/10)]:'')+'十'+numerals[n%10]:String(n);return name+z+'年';}
 const atlasStories=[
 [-704,'曲沃滅翼',['晉','曲沃'],'晉侯緡元年，曲沃武公滅翼；此後晉、曲沃之爭尚未終結。','曲沃代翼'],
 [-722,'鄭伯克段',['鄭','衛'],'段出奔共，公孫滑出奔衛，衛與鄭因而交兵。','鄭伯克段'],
@@ -179,7 +194,7 @@ const x=makeButton(name,()=>{selectYear(a);selectPerson(personName(state,name),f
 function renderYear(){
 const data=timeline.entries[current]||{};yearInput.value=current;jump.value=Math.abs(current);$('yearLabel').textContent=yearLabel(current);$('era').textContent=data.era||'尚未編入史書紀年';const ix=years.indexOf(current);$('prev').disabled=ix===0;$('next').disabled=ix===years.length-1;
 const rulers=$('rulers');rulers.replaceChildren();const covered=current>=start&&current<=end;
-$('yearStatus').textContent=covered?'當年君位（試錄）':'此年在列國君位試錄範圍之外，仍可閱讀年表記事。';
+$('yearStatus').textContent=covered?'當年君位（試錄；紀年依本站正文及《史記》年表，換君之年未改元者標即位）':'此年在列國君位試錄範圍之外，仍可閱讀年表記事。';
 if(covered)for(const state of states){const d=el('div',undefined,'ruler-state');d.append(el('b',state));for(const [name] of bands[state].filter(([,a,b])=>current>=a&&current<=b)){const p=personName(state,name),button=makeButton(reignName(state,name,current),()=>selectPerson(p,true));button.disabled=!people.some(x=>x.name===p);d.append(button);}rulers.append(d);}
 renderChart();renderAtlas();
 const list=$('eventList');list.replaceChildren();const lines=(data.event||'').split(/\n/).map(s=>s.trim()).filter(Boolean);$('count').textContent=lines.length+' 條記事';if(!lines.length)list.append(el('p','本年記事尚未編錄。'));else for(const line of lines)list.append(el('p',line));
