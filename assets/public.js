@@ -75,7 +75,7 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
  buttons.forEach(b=>b.addEventListener('click',async()=>{
   mode=b.dataset.mode;
   if(mode!=='original'&&translations===null){
-   try{const response=await fetch(base+'assets/translations.json?v=20261202-zhou7');if(!response.ok)throw Error();
+   try{const response=await fetch(base+'assets/translations.json?v=20261212-zhou7');if(!response.ok)throw Error();
     const all=await response.json(),articleId=location.pathname.split('/')[location.pathname.split('/').indexOf('articles')+1];
     translations=(articleId&&all[articleId])||{};
    }catch{translations={}}
