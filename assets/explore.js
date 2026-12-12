@@ -83,7 +83,7 @@ $('range').textContent='已編錄範圍：'+yearLabel(years[0])+' — '+yearLabe
 let current=years.includes(-707)?-707:years[0],person='鄭莊公';
 const nearest=n=>years.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a,years[0]);
 function selectYear(n){if(!Number.isFinite(n))return;current=nearest(n);renderYear();}
-function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;const preferred=Object.keys(networkPresets).find(k=>Object.hasOwn(networkPresets[k].positions,name));networkMode=preferred||'focus';if(scroll){$('storyGraph').scrollIntoView({behavior:'smooth'});}renderPeople();}
+function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;const preferred=Object.keys(networkPresets).find(k=>Object.hasOwn(networkPresets[k].positions,name));networkMode=preferred||'focus';if(scroll){$('storyGraph').hidden=false;$('storyGraph').scrollIntoView({behavior:'smooth'});}renderPeople();}
 function makeButton(text,action){const b=el('button',text);b.type='button';b.addEventListener('click',action);return b;}
 
 /* Illustrative relative geography, not historical boundaries or surveyed positions. */
@@ -216,7 +216,7 @@ function initStory(){
   const read=$('storyRead');read.hidden=!section;if(!section)return;read.href=link({...section,entry:e.id});
   const names=storyPeople[section.title]||[];for(const name of names){const p=profiles.find(x=>x.name===name);if(!p)continue;const item=el('article',undefined,'story-person');item.append(el('h4',name),el('p',p.state+' · '+p.role,'explore-note'),el('p',p.bio));const links=el('div',undefined,'story-person-links');const full=el('a','人物資料與關係 →');full.href='./people.html?name='+encodeURIComponent(name);links.append(full);if(people.some(x=>x.name===name)){const btn=makeButton('查看下方圖譜 ↓',()=>selectPerson(name,true));links.append(btn);}item.append(links);root.append(item);}
   if(!root.children.length)root.append(el('p','本節重要人物尚待整理。','explore-note'));
-  const first=names.find(n=>people.some(p=>p.name===n));if(first)selectPerson(first); 
+  const first=names.find(n=>people.some(p=>p.name===n));$('storyGraph').hidden=!first;if(first)selectPerson(first);else root.append(el('p','本節人物可由個別資料頁查閱；專屬家譜尚待整理。','explore-note')); 
  }
  selects.forEach((s,i)=>s.addEventListener('change',()=>update(i+1)));update(0,true);
 }
