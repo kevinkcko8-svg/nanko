@@ -15,3 +15,20 @@
 
 /* Country and reign index, expanded atlas rows */
 .ruler-overview{grid-template-columns:repeat(9,minmax(0,1fr))}.ruler-state button{font-size:13px}.reign-chart{grid-template-columns:54px repeat(35,minmax(19px,1fr))}.person-list{display:block;max-height:760px;overflow-y:auto}.person-country{margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}.person-country h4{font:600 23px var(--serif);color:var(--green);margin:10px 0 6px}.person-country h5{font-size:12px;color:var(--muted);margin:10px 0 2px;padding-left:6px;border-left:2px solid var(--line)}.person-country button{display:block;width:100%;padding-left:13px;min-height:38px}.person-country button small{font-size:10px}#successionFamily{margin-top:24px}#successionFamily h3{margin:20px 0 12px}.map-ruler{font-size:12px}.map-node .map-name{font-size:19px}@media(max-width:900px){.ruler-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.person-list{max-height:350px}.person-country button small{display:block}.person-country button{border:0;border-bottom:1px solid var(--line)}.ruler-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.network-svg{min-width:550px}}
+
+
+/* Narrative-first person index */
+.story-selectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.story-selectors label{display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.story-selectors select{width:100%;min-width:0;padding:10px 6px;font:inherit;color:inherit;background:transparent;border:1px solid #8888}
+.story-selectors option{color:#222;background:#fff}
+.story-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:24px}
+.story-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;margin:12px 0 36px}
+.story-person{border-top:1px solid #8886;padding:16px 0;min-width:0}
+.story-person h4{margin:0;font-size:1.15rem}
+.story-person p{margin:6px 0;line-height:1.55}
+.story-person-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.85rem}
+.story-person-links button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:0;border-bottom:1px solid currentColor;padding:2px 0}
+#storyGraph{border-top:1px solid #8886;padding-top:24px;scroll-margin-top:20px}
+@media(max-width:800px){.story-selectors,.story-people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.story-people{grid-template-columns:1fr}}
