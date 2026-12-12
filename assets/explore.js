@@ -62,8 +62,73 @@ $('range').textContent='已編錄範圍：'+yearLabel(years[0])+' — '+yearLabe
 let current=years.includes(-707)?-707:years[0],person='鄭莊公';
 const nearest=n=>years.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a,years[0]);
 function selectYear(n){if(!Number.isFinite(n))return;current=nearest(n);renderYear();}
-function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;if(scroll){$('personSearch').value='';$('people').scrollIntoView({behavior:'smooth'});}renderPeople();}
+function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;if(networkMode!=='focus'&&!Object.hasOwn(networkPresets[networkMode].positions,name))networkMode='focus';if(scroll){$('personSearch').value='';$('people').scrollIntoView({behavior:'smooth'});}renderPeople();}
 function makeButton(text,action){const b=el('button',text);b.type='button';b.addEventListener('click',action);return b;}
+
+/* Illustrative relative geography, not historical boundaries or surveyed positions. */
+const places={
+'周':[92,185,'王畿／洛邑一帶'],'鄭':[243,205,'新鄭一帶'],'衛':[307,80,'朝歌一帶'],
+'宋':[445,218,'商丘一帶'],'魯':[578,140,'曲阜一帶'],'齊':[666,64,'臨淄一帶'],
+'陳':[370,305,'宛丘一帶'],'蔡':[296,375,'上蔡一帶'],'楚':[95,405,'江漢及其附近；楚都地望存疑'],
+'隨':[235,465,'漢東隨地一帶']
+};
+const atlasStories=[
+[-722,'鄭伯克段',['鄭','衛'],'段出奔共，公孫滑出奔衛，衛與鄭因而交兵。','鄭伯克段'],
+[-719,'諸侯伐鄭',['衛','宋','陳','蔡','鄭'],'衛、宋、陳、蔡伐鄭。','宋衛戰鄭'],
+[-707,'繻葛之戰',['周','蔡','衛','陳','鄭'],'周王率蔡、衛、陳伐鄭，戰於繻葛。','周鄭交惡戰繻葛'],
+[-701,'鄭國君位更替',['鄭','宋','衛'],'宋干預鄭國繼承，昭公出奔衛，厲公入鄭。','鄭昭公與厲公'],
+[-697,'鄭昭公復位',['鄭','蔡','宋'],'厲公出奔蔡，昭公復位；宋援助居櫟的厲公。','鄭昭公與厲公'],
+[-694,'魯桓公如齊',['魯','齊'],'魯桓公與文姜如齊，桓公卒於齊，魯立太子同。','魯桓公'],
+[-690,'楚武王與隨',['楚','隨'],'楚武王伐隨途中卒，文王繼立。','楚武稱王']
+];
+const ns='http://www.w3.org/2000/svg';
+function svg(tag,attrs={},label){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(label!==undefined)n.textContent=label;return n;}
+function svgButton(g,label,action){g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',label);g.addEventListener('click',action);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});}
+let mapState='鄭',networkMode='focus';
+function renderAtlas(){
+ const root=$('atlasMap'),detail=$('atlasDetail'),picks=$('atlasEvents');root.replaceChildren();detail.replaceChildren();picks.replaceChildren();
+ for(const [y,t] of atlasStories){const b=makeButton(yearLabel(y)+' '+t,()=>selectYear(y));b.setAttribute('aria-pressed',String(y===current));b.disabled=!years.includes(y);picks.append(b);}
+ if(current<start||current>end){root.append(svg('text',{x:380,y:250,'text-anchor':'middle',class:'map-region'},'此年不在地圖試錄範圍'));detail.append(el('p','仍可使用本年記事與完整年表。'));return;}
+ const story=atlasStories.find(x=>x[0]===current),marked=story?story[2]:[];
+ root.append(svg('rect',{x:0,y:0,width:760,height:500,class:'map-ground'}));
+ for(const [x,y,t] of [[34,32,'中原與東方諸國'],[32,340,'南方諸國'],[710,420,'東 →']])root.append(svg('text',{x,y,class:'map-region','text-anchor':x>700?'end':'start'},t));
+ root.append(svg('path',{d:'M710 96 V38 M703 49 L710 38 L717 49',class:'map-compass'}),svg('text',{x:710,y:27,'text-anchor':'middle',class:'map-region'},'北'));
+ for(const [state,[x,y,place]] of Object.entries(places)){
+ const active=marked.includes(state),selected=state===mapState;const g=svg('g',{class:'map-node'+(active?' event':'')+(selected?' selected':'')+(state==='楚'?' uncertain':''),transform:'translate('+x+' '+y+')'});
+ g.append(svg('circle',{r:22,class:'map-dot'}),svg('text',{y:1,'text-anchor':'middle','dominant-baseline':'middle',class:'map-name'},state));
+ const names=(bands[state]||[]).filter(([,a,b])=>current>=a&&current<=b).map(([n])=>n);
+ if(names.length)g.append(svg('text',{y:37,'text-anchor':'middle',class:'map-ruler'},names.join('／')));
+ const title=svg('title',{},state+'：'+place+(names.length?'；'+names.join('、'):''));g.append(title);svgButton(g,state+'，'+place+(active?'，本年選錄事件相關':''),()=>{mapState=state;renderAtlas();});root.append(g);}
+ const names=(bands[mapState]||[]).filter(([,a,b])=>current>=a&&current<=b).map(([n])=>n);
+ detail.append(el('p',yearLabel(current)+' · '+mapState,'eyebrow'),el('h3',mapState+'｜'+places[mapState][2]),el('p',names.length?'君位（試錄）：'+names.join('、'):'君位尚未試錄。','explore-note'));
+ for(const n of names){const name=personName(mapState,n);if(people.some(p=>p.name===name))detail.append(makeButton('查看 '+name,()=>selectPerson(name,true)));}
+ if(story){detail.append(el('h4',story[1]),el('p',story[3]),el('p',marked.includes(mapState)?'此國與選錄事件有關。':'此國不在本則選錄事件之內。','explore-note'));const a=sourceLink(story[4],'閱讀紀事 →');if(a)detail.append(a);}else detail.append(el('p','本年暫無人工選錄的地圖事件；請參考下方完整本年記事。','explore-note'));
+}
+const networkPresets={
+'zheng':{title:'鄭國宗室',positions:{'鄭武公':[210,50],'武姜':[550,50],'鄭莊公':[210,182],'共叔段':[550,182],'鄭昭公':[85,350],'鄭厲公':[250,350],'子亹':[415,350],'公孫滑':[620,350]},edges:[['鄭武公','武姜','夫妻'],['鄭武公','鄭莊公','父子'],['武姜','共叔段','母子'],['鄭莊公','共叔段','兄弟'],['鄭莊公','鄭昭公','父子'],['鄭莊公','鄭厲公','父子'],['鄭昭公','子亹','兄弟'],['共叔段','公孫滑','父子']],section:'鄭伯克段'},
+'qilu':{title:'齊魯婚姻',positions:{'齊僖公':[340,52],'齊襄公':[140,178],'文姜':[340,178],'魯桓公':[545,178],'魯隱公':[665,65],'魯莊公':[443,350]},edges:[['齊僖公','齊襄公','父子'],['齊僖公','文姜','父女'],['齊襄公','文姜','兄妹'],['文姜','魯桓公','夫妻'],['魯隱公','魯桓公','兄弟'],['文姜','魯莊公','母子'],['魯桓公','魯莊公','父子']],section:'魯桓公'},
+'wei':{title:'衛國君位',positions:{'衛桓公':[135,70],'州吁':[380,70],'衛宣公':[625,70],'衛惠公':[515,320],'黔牟':[680,320]},edges:[['衛桓公','州吁','兄弟'],['衛桓公','衛宣公','兄弟'],['衛宣公','衛惠公','父子'],['衛宣公','黔牟','父子']],section:'衛惠公'}
+};
+function renderNetwork(){
+ const root=$('personGraph'),modes=$('networkModes');root.replaceChildren();modes.replaceChildren();
+ for(const [mode,title] of [['focus','目前人物'],...Object.entries(networkPresets).map(([k,v])=>[k,v.title])]){const b=makeButton(title,()=>{networkMode=mode;renderNetwork();});b.setAttribute('aria-pressed',String(networkMode===mode));modes.append(b);}
+ let positions={},edges=[],caption='';
+ if(networkMode==='focus'){
+  positions[person]=[380,220];
+  const neighbors=rel.filter(([a,,b])=>a===person||b===person).map(([a,r,b,reverse])=>[a===person?b:a,a===person?r:reverse]);
+  neighbors.forEach(([name,label],i)=>{const angle=-Math.PI/2+i*2*Math.PI/neighbors.length;positions[name]=[380+285*Math.cos(angle),220+155*Math.sin(angle)];edges.push([person,name,label]);});
+  caption='中心為目前人物；連線文字表示對方與中心人物的關係。逐筆出處見下方人物資料。';
+ }else{const preset=networkPresets[networkMode];positions=preset.positions;edges=preset.edges;caption=preset.title+'（選錄關係，非完整族譜；父母子女關係有意簡化，並非只存在圖中的親屬）。';}
+ for(const [a,b,label] of edges){
+  const [x1,y1]=positions[a],[x2,y2]=positions[b],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+  const trim=Math.min(52,len*.24);root.append(svg('line',{x1:x1+ux*trim,y1:y1+uy*trim,x2:x2-ux*trim,y2:y2-uy*trim,class:'network-edge'}));
+  root.append(svg('text',{x:(x1+x2)/2,y:(y1+y2)/2-7,'text-anchor':'middle',class:'network-label'},label));
+ }
+ for(const [name,[x,y]] of Object.entries(positions)){const p=people.find(q=>q.name===name),g=svg('g',{class:'network-node'+(person===name?' selected':''),transform:'translate('+x+' '+y+')'});g.append(svg('rect',{x:-51,y:-22,width:102,height:44,rx:2}),svg('text',{y:-2,'text-anchor':'middle',class:'network-name'},name),svg('text',{y:13,'text-anchor':'middle',class:'network-state'},p?p.state:''));svgButton(g,'查看 '+name,()=>{selectPerson(name,false);});root.append(g);}
+ if(!edges.length)root.append(svg('text',{x:380,y:300,'text-anchor':'middle',class:'map-region'},'關係尚待整理'));
+ const cap=$('networkCaption');cap.textContent=caption;if(networkMode!=='focus'){const a=sourceLink(networkPresets[networkMode].section,' 閱讀相關紀事 →');if(a)cap.append(a);}
+}
+
 function renderChart(){
 const root=$('reignChart');root.replaceChildren();
 for(let y=start;y<=end;y++)if(y===start||y===end||y%5===0){const x=el('span',String(-y),'chart-year');x.style.gridColumn=String(y-start+2);x.style.gridRow='1';root.append(x);}
@@ -80,13 +145,14 @@ const data=timeline.entries[current]||{};yearInput.value=current;jump.value=Math
 const rulers=$('rulers');rulers.replaceChildren();const covered=current>=start&&current<=end;
 $('yearStatus').textContent=covered?'當年君位（試錄）':'此年在列國君位試錄範圍之外，仍可閱讀年表記事。';
 if(covered)for(const state of states){const d=el('div',undefined,'ruler-state');d.append(el('b',state));for(const [name] of bands[state].filter(([,a,b])=>current>=a&&current<=b)){const p=personName(state,name),button=makeButton(name,()=>selectPerson(p,true));button.disabled=!people.some(x=>x.name===p);d.append(button);}rulers.append(d);}
-renderChart();
+renderChart();renderAtlas();
 const list=$('eventList');list.replaceChildren();const lines=(data.event||'').split(/\n/).map(s=>s.trim()).filter(Boolean);$('count').textContent=lines.length+' 條記事';if(!lines.length)list.append(el('p','本年記事尚未編錄。'));else for(const line of lines)list.append(el('p',line));
 const links=$('yearLinks');links.replaceChildren();const a=el('a','在完整年表查看本年 →');a.href='./timeline.html#timeline-'+(current<0?'bce-'+(-current):'ce-'+current);links.append(a);
 // Match distinctive exact names; these are discovery links, not asserted event identities.
 const matched=people.filter(p=>p.name.length>=3&&lines.some(l=>l.includes(p.name)));for(const p of matched.slice(0,8)){const b=makeButton('探索 '+p.name,()=>selectPerson(p.name,true));links.append(b);}
 }
 function renderPeople(){
+renderNetwork();
 const q=$('personSearch').value.trim(),list=$('personList');list.replaceChildren();for(const p of people.filter(p=>!q||[p.name,p.state,...p.aliases].some(t=>t.includes(q)))){const b=makeButton(p.name,()=>selectPerson(p.name));b.append(el('small',p.state+(p.aliases.length?' · '+p.aliases.join('、'):'')));b.setAttribute('aria-pressed',String(p.name===person));list.append(b);}if(!list.children.length)list.append(el('p','試錄索引尚無相符人物。','explore-note'));
 const p=people.find(x=>x.name===person),panel=$('personPanel');panel.replaceChildren();panel.append(el('p',p.state+' · 試錄人物','eyebrow'),el('h3',p.name,'person-title'),el('p',p.aliases.length?'別名：'+p.aliases.join('、'):'','explore-note'),el('p',p.bio));const primary=sourceLink(p.section,'閱讀相關紀事 →');const primarySource=sourceLink(p.section,'查閱本節史料 →',true);const refs=el('div',undefined,'explore-links');if(primary)refs.append(primary);if(primarySource)refs.append(primarySource);panel.append(refs);
 const group=el('div',undefined,'relation-group');group.append(el('h3','人物關係'));const graph=el('div',undefined,'relations');for(const [a,r,b,reverse,src] of rel){if(a!==p.name&&b!==p.name)continue;const target=a===p.name?b:a,label=a===p.name?r:reverse;const wrap=el('div');const btn=makeButton(target,()=>selectPerson(target));btn.append(el('small',label));wrap.append(btn);const ref=sourceLink(src,'出處');if(ref)wrap.append(ref);graph.append(wrap);}if(!graph.children.length)graph.append(el('p','關係尚待整理。','explore-note'));group.append(graph);panel.append(group);
