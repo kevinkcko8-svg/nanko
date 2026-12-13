@@ -47,4 +47,14 @@ assert.ok(read('index.html').includes('href="./explore.html"'),'explorer missing
 assert.ok(read('sitemap.xml').includes('https://kevinkcko8-svg.github.io/nanko/explore.html'),'explorer missing from sitemap');
 assert.match(read('explore.html'),/id="reignChart"/);
 assert.match(read('explore.html'),/id="personPanel"/);
+// Every public page must load the same site-wide visitor counter and have a footer.
+for(const file of [...files,'timeline.html','explore.html','people.html','zhou7.html']){
+ const html=read(file);
+ assert.match(html,/<footer(?:\\s|>)/,file+' missing visitor counter footer');
+ assert.equal((html.match(/assets\\/(?:public|visitor-counts)\\.js(?=[?"'])/g)||[]).length,1,file+' must load one shared counter entry point');
+}
+for(const name of ['people.html','people-data.json','story-people.json']){
+ assert.ok(fs.existsSync(path.join(root,name)),name+' missing');
+ assert.ok(read('scripts/package.mjs').includes("'"+name+"'"),name+' missing from deployment package');
+}
 console.log(`PASS: ${files.length} pages, all local links/anchors, exact article/source preservation, ${index.length} searchable passages.`);
