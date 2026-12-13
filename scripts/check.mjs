@@ -50,8 +50,9 @@ assert.match(read('explore.html'),/id="personPanel"/);
 // Every public page must load the same site-wide visitor counter and have a footer.
 for(const file of [...files,'timeline.html','explore.html','people.html','zhou7.html']){
  const html=read(file);
- assert.match(html,/<footer(?:\\s|>)/,file+' missing visitor counter footer');
- assert.equal((html.match(/assets\\/(?:public|visitor-counts)\\.js(?=[?"'])/g)||[]).length,1,file+' must load one shared counter entry point');
+ assert.ok(html.includes('<footer>')||html.includes('<footer '),file+' missing visitor counter footer');
+ const scriptSources=html.split('src="').slice(1).map(part=>part.split('"')[0].split('?')[0]);
+ assert.equal(scriptSources.filter(src=>src.endsWith('/assets/public.js')||src.endsWith('/assets/visitor-counts.js')).length,1,file+' must load one shared counter entry point');
 }
 for(const name of ['people.html','people-data.json','story-people.json']){
  assert.ok(fs.existsSync(path.join(root,name)),name+' missing');
