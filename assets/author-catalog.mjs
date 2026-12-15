@@ -52,12 +52,12 @@ const val=k=>fields[k]?.value.trim()??'',vals=k=>Array.from(fields[k]?.selectedO
 function year(k){const s=val(k);if(!/^-?\d+$/.test(s)||!Number.isSafeInteger(Number(s))||Number(s)===0)throw Error('年份必須為非零整數：'+k);return Number(s);}
 function refs(){return vals('refs').map(x=>{const [entryId,sectionId]=x.split('/');return {entryId,sectionId};});}
 function render(){
- form.replaceChildren();fields={};dirty=false;const record=rows().find(r=>r.key===selected),v=record?.v??{};remove.disabled=!record;const ss=sectionRows(),titles=ss.map(s=>[s.title,s.label]),ids=ss.map(s=>[s.key,s.label]);
+ form.replaceChildren();fields={};dirty=false;const record=rows().find(r=>r.key===selected),v=record?.v??{};remove.disabled=kind==='people'||!record;const ss=sectionRows(),titles=ss.map(s=>[s.title,s.label]),ids=ss.map(s=>[s.key,s.label]);
  if(kind==='people'){
   const n=field('name','人物名稱（既有名稱不直接改名）',v.name);n.readOnly=!!record;
   for(const [k,t] of [['state','國別／所屬'],['era','時期分類'],['role','身分'],['active','活躍時期'],['bio','人物簡介']])field(k,t,v[k]);
   field('aliases','別名（每行一項）',(v.aliases??[]).join('\n'));field('sections','人物頁相關小節（可多選）',v.sections??[],titles,true);
-  field('featured','小節重要人物索引（與人物頁索引分開）',Object.entries(data.story).filter(([,a])=>a.includes(v.name)).map(([s])=>s),titles,true);
+  field('featured','小節重要人物索引（與人物頁索引分開）',Object.entries(data.story).filter(([,a])=>a.includes(v.name)).map(([s])=>s),titles,true);form.append(note('人物名稱是現有關係與專題家譜的索引鍵。人物改名及刪除須另外核對全部引用，本面板先不提供。'));
  }else if(kind==='relations'){
   field('a','人物甲',v.a,peopleOpts());field('b','人物乙',v.b,peopleOpts());field('ab','從甲看乙的關係（例如：子）',v.ab);field('ba','從乙看甲的關係（例如：父）',v.ba);field('refs','相關紀事依據（可多選）',(v.refs??[]).map(r=>r.entryId+'/'+r.sectionId),ids,true);form.append(note('同篇登場不代表直接關係。新增關係須明確選取至少一項依據。'));
  }else if(kind==='events'){
@@ -93,7 +93,7 @@ function makeNext(del=false){
 }
 function persist(next){validateCatalog(next);const current=readDrafts();if(!equal(current,drafts))throw Error('其他分頁已修改本機草稿，請重新載入');const changed=clone(drafts);for(const k of Object.keys(paths))if(!equal(next[k],data[k])){const b=changed[k]?.base??base[k];if(equal(next[k],b))delete changed[k];else changed[k]={base:clone(b),value:clone(next[k])};}localStorage.setItem(KEY,JSON.stringify(changed));drafts=changed;data=next;dirty=false;showSummary();}
 function saveRecord(){try{persist(makeNext());selected='';filter.value='';fillPicker();render();say('已儲存本機草稿，尚未公開。');}catch(e){say('未儲存：'+e.message);}}
-function deleteRecord(){if(!selected&&selected!=='0')return;if(!confirm('確定刪除此筆？已引用的資料會阻止刪除。'))return;try{persist(makeNext(true));selected='';fillPicker();render();say('已儲存刪除草稿，尚未公開。');}catch(e){say('未刪除：'+e.message);}}
+function deleteRecord(){if(kind==='people')return say('人物刪除需另行核對全部引用。');if(!selected&&selected!=='0')return;if(!confirm('確定刪除此筆？已引用的資料會阻止刪除。'))return;try{persist(makeNext(true));selected='';fillPicker();render();say('已儲存刪除草稿，尚未公開。');}catch(e){say('未刪除：'+e.message);}}
 function showSummary(){summary.textContent='本機已修改：'+(Object.keys(drafts).map(k=>paths[k]).join('、')||'無');}
 async function importFile(){if(!base||!file.files[0])return say('請先選擇 JSON 檔案。');if(dirty)return say('請先儲存或放棄目前表單。');try{const k=importType.value;if(!confirm('確認將 '+paths[k]+' 的匯出檔納入本機草稿？請確定已核對公開版本。'))return;const next=clone(data);next[k]=JSON.parse(await file.files[0].text());persist(next);selected='';fillPicker();render();say('已納入發布草稿。');}catch(e){say('匯入停止：'+e.message);}}
 async function exportBundle(){if(dirty)return say('請先儲存目前表單再匯出。');try{const fresh=await fetchAll(),latest=readDrafts();if(!equal(latest,drafts))throw Error('其他分頁已修改草稿');const changes=clone(drafts);if(includeEditorial.checked){const ed=JSON.parse(localStorage.getItem('nanko-editorial-drafts-v1')||'{}');if(Object.keys(ed).length){if(changes.editorial)throw Error('已匯入評論 JSON，不可同時納入另一份評論草稿');changes.editorial={base:fresh.editorial,value:editorialChange(fresh.editorial,ed)};}}
