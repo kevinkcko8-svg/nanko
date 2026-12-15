@@ -110,3 +110,7 @@ node scripts/check.mjs
 
 ## 人物關係共用資料
 `assets/relationship-data.json` 是人物資料庫及探歷史的共用人物直接關係索引。每筆含 a、b（人物資料庫名稱）、ab（由 a 看 b 的關係）、ba（反向關係）、views（原資料來源介面或 editorial）及 refs（已核定的 entryId、sectionId）。從既有兩個介面移入時保留原關係稱謂，兩種稱謂可並列；沒有明確紀事連結的舊資料不補猜出處。同一小節登場不等於有直接關係。各人物的焦點圖由關係索引自動生成，不用手繪；原有宗室家譜預設仍保留。修改資料後執行 build/check，確保人物名稱及紀事 ID 有效。
+
+
+## 君主世系共用資料
+`assets/succession-data.json` 集中管理國別 states、君位 terms（label、person、from、to、eraStart、overrides）。from/to 是已核對的試錄區間，不等同完整在位年；eraStart 是正式元年，可為 null；overrides 保留即位、復位等特殊紀年。交替年份可並列，不視為共同執政。新增國家與君位區間後，當年列國、35 年同步表、即位次序及已收錄的君主間關係自動呈現。既有地圖試錄範圍 mapRange 與專題家譜獨立保留，不因擴增君位資料而推定新地望或血緣。先核實史料，再執行 build/check。
