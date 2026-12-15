@@ -1,7 +1,7 @@
 'use strict';
 function questionPool(site,people,story,timeline){
  const sections=site.dynasties.flatMap(d=>d.chronicles.flatMap(c=>c.entries.flatMap(e=>e.sections.map(s=>({title:s.title,entry:e.id,id:s.id})))));
- const byTitle=new Map(sections.map(s=>[s.title,s]));
+ const byTitle=new Map(sections.filter(s=>sections.filter(t=>t.title===s.title).length===1).map(s=>[s.title,s]));
  const link=s=>'./articles/'+encodeURIComponent(s.entry)+'/#sec-'+encodeURIComponent(s.id);
  const profiles=people.filter(p=>p.name&&p.bio&&Array.isArray(p.sections)&&p.sections.some(t=>byTitle.has(t)));
  const unique=[...new Map(profiles.map(p=>[p.name,p])).values()];
@@ -18,14 +18,14 @@ function questionPool(site,people,story,timeline){
   const s=byTitle.get(title);if(!s||!Array.isArray(names))continue;
   for(const name of new Set(names)){
    const p=unique.find(x=>x.name===name);if(!p)continue;
-   const alternatives=sections.filter(x=>x.title!==title&&!p.sections.includes(x.title)&&!(story[x.title]||[]).includes(name)).map(x=>x.title);
+   const alternatives=[...new Set(sections.filter(x=>byTitle.has(x.title)&&x.title!==title&&!p.sections.includes(x.title)&&!(story[x.title]||[]).includes(name)).map(x=>x.title))];
    if(alternatives.length>=3)questions.push({mode:'chapter',prompt:'依本站人物索引，哪一節收錄了這位人物？',clue:name+'｜'+p.state,answer:title,alternatives,href:link(s),label:'閱讀相關正文',detail:'依本站已收錄的人物索引作答，並非完整歷史人物活動範圍。'});
   }
  }
  const years=Object.keys(timeline.entries).map(Number).filter(y=>Number.isSafeInteger(y)&&y!==0&&timeline.entries[y]?.event?.trim()).sort((a,b)=>a-b);
  const yearLabel=y=>y<0?'前'+(-y)+'年':y+'年';
  for(const y of years){
-  const row=timeline.entries[y];if(!row.era||row.era.length>40)continue;
+  const row=timeline.entries[y];if(!row.era||row.era.length>40||years.filter(n=>timeline.entries[n].era===row.era).length!==1)continue;
   const answer=yearLabel(y), alternatives=years.filter(n=>n!==y&&timeline.entries[n].era!==row.era&&Math.abs(n-y)<=15).map(yearLabel);
   if(alternatives.length>=3)questions.push({mode:'year',prompt:'此紀年在本站年表對應哪一年？',clue:row.era,answer,alternatives,href:'./timeline.html#timeline-'+(y<0?'bce-'+(-y):'ce-'+y),label:'查看該年記事',detail:'以本站編年為準。'});
  }
