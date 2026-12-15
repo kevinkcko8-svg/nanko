@@ -69,7 +69,7 @@ rel.push(...[
 ['晉穆侯','子','晉文侯','父'],['晉穆侯','子','曲沃桓叔','父'],['晉文侯','子','晉昭侯','父'],['晉昭侯','子','晉孝侯','父'],['晉孝侯','子（主說）','晉鄂侯','父（主說）'],['晉鄂侯','子','晉哀侯','父'],['晉鄂侯','子','晉侯緡','父'],['晉哀侯','子','晉小子侯','父'],['曲沃桓叔','子','曲沃莊伯','父'],['曲沃莊伯','子','曲沃武公','父'],['曲沃桓叔','相','欒賓','君主'],['欒賓','子','欒共子','父'],['晉哀侯','臣','欒共子','君主']
 ].map(x=>[...x,'曲沃代翼']),['鄭莊公','子','子亹','父','鄭昭公與厲公'],['鄭莊公','子','鄭子','父','鄭昭公與厲公'],['魯惠公','子','魯隱公','父','魯隱公與攻許'],['魯惠公','子','魯桓公','父','魯隱公與攻許'],...['衛桓公','州吁','衛宣公'].map(n=>['衛莊公','子',n,'父','衛州吁']),['宋宣公','子','宋殤公','父','宋華督'],['宋宣公','弟','宋穆公','兄','宋華督']);
 const personName=(state,name)=>['州吁','黔牟','子亹','鄭子'].includes(name)?name:state+name;
-const [timeline,site,profiles,storyPeople]=await Promise.all(['timeline-data.json','site-data.json','people-data.json','story-people.json'].map(async p=>{const r=await fetch('./'+p);if(!r.ok)throw Error(p);return r.json();}));
+const [timeline,site,profiles,storyPeople,eventData]=await Promise.all(['timeline-data.json','site-data.json','people-data.json','story-people.json','assets/event-data.json'].map(async p=>{const r=await fetch('./'+p);if(!r.ok)throw Error(p);return r.json();}));
 const years=Object.keys(timeline.entries).map(Number).filter(n=>Number.isInteger(n)&&n!==0).sort((a,b)=>a-b);
 if(!years.length)throw Error('年表尚無資料');
 const sections=site.dynasties.flatMap(d=>d.chronicles.flatMap(c=>c.entries.flatMap(e=>e.sections.map(s=>({...s,entry:e.id,entryTitle:e.title})))));
@@ -80,7 +80,8 @@ const yearLabel=y=>y<0?'前'+(-y)+'年':y+'年';
 const yearInput=$('year'),jump=$('jump');
 yearInput.min=years[0];yearInput.max=years.at(-1);jump.min=1;jump.max=Math.max(...years.map(Math.abs));
 $('range').textContent='已編錄範圍：'+yearLabel(years[0])+' — '+yearLabel(years.at(-1));
-let current=years.includes(-707)?-707:years[0],person='鄭莊公';
+const requested=Number(new URLSearchParams(location.search).get('year'));
+let current=years.includes(requested)?requested:years.includes(-707)?-707:years[0],person='鄭莊公';
 const nearest=n=>years.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a,years[0]);
 function selectYear(n){if(!Number.isFinite(n))return;current=nearest(n);renderYear();}
 function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;const preferred=Object.keys(networkPresets).find(k=>Object.hasOwn(networkPresets[k].positions,name));networkMode=preferred||'focus';if(scroll){$('storyGraph').hidden=false;$('storyGraph').scrollIntoView({behavior:'smooth'});}renderPeople();}
@@ -111,16 +112,7 @@ const regnal={
 const regnalOverrides={'衛':{'州吁':{'-719':'州吁（自立）'},'惠公':{'-688':'惠公十三年（復位）'}},'鄭':{'昭公':{'-701':'昭公（即位）','-697':'昭公（復位）'}}};
 const numerals=['','一','二','三','四','五','六','七','八','九'];
 function reignName(state,name,y){const special=regnalOverrides[state]?.[name]?.[y];if(special!==undefined)return special;const base=regnal[state]?.[name];if(base===undefined)return name+'（紀年待考）';if(y<base)return name+'（即位）';const n=y-base+1;const z=n===1?'元':n<10?numerals[n]:n<100?(n>=20?numerals[Math.floor(n/10)]:'')+'十'+numerals[n%10]:String(n);return name+z+'年';}
-const atlasStories=[
-[-704,'曲沃滅翼',['晉','曲沃'],'晉侯緡元年，曲沃武公滅翼；此後晉、曲沃之爭尚未終結。','曲沃代翼'],
-[-722,'鄭伯克段',['鄭','衛'],'段出奔共，公孫滑出奔衛，衛與鄭因而交兵。','鄭伯克段'],
-[-719,'諸侯伐鄭',['衛','宋','陳','蔡','鄭'],'衛、宋、陳、蔡伐鄭。','宋衛戰鄭'],
-[-707,'繻葛之戰',['周','蔡','衛','陳','鄭'],'周王率蔡、衛、陳伐鄭，戰於繻葛。','周鄭交惡戰繻葛'],
-[-701,'鄭國君位更替',['鄭','宋','衛'],'宋干預鄭國繼承，昭公出奔衛，厲公入鄭。','鄭昭公與厲公'],
-[-697,'鄭昭公復位',['鄭','蔡','宋'],'厲公出奔蔡，昭公復位；宋援助居櫟的厲公。','鄭昭公與厲公'],
-[-694,'魯桓公如齊',['魯','齊'],'魯桓公與文姜如齊，桓公卒於齊，魯立太子同。','魯桓公'],
-[-690,'楚武王與隨',['楚','隨'],'楚武王伐隨途中卒，文王繼立。','楚武稱王']
-];
+const atlasStories=eventData.events.map(e=>[e.year,e.title,e.states,e.summary,e]);
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},label){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(label!==undefined)n.textContent=label;return n;}
 function svgButton(g,label,action){g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',label);g.addEventListener('click',action);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});}
@@ -142,7 +134,7 @@ function renderAtlas(){
  const names=(bands[mapState]||[]).filter(([,a,b])=>current>=a&&current<=b).map(([n])=>n);
  detail.append(el('p',yearLabel(current)+' · '+mapState,'eyebrow'),el('h3',mapState+'｜'+places[mapState][2]),el('p',names.length?'君位（試錄）：'+names.map(n=>reignName(mapState,n,current)).join('、'):'君位尚未試錄。','explore-note'));
  for(const n of names){const name=personName(mapState,n);if(people.some(p=>p.name===name))detail.append(makeButton('查看 '+name,()=>selectPerson(name,true)));}
- if(story){detail.append(el('h4',story[1]),el('p',story[3]),el('p',marked.includes(mapState)?'此國與選錄事件有關。':'此國不在本則選錄事件之內。','explore-note'));const a=sourceLink(story[4],'閱讀紀事 →');if(a)detail.append(a);}else detail.append(el('p','本年暫無人工選錄的地圖事件；請參考下方完整本年記事。','explore-note'));
+ if(story){detail.append(el('h4',story[1]),el('p',story[3]),el('p',marked.includes(mapState)?'此國與選錄事件有關。':'此國不在本則選錄事件之內。','explore-note'));const a=el('a','閱讀紀事 →');a.href='./articles/'+encodeURIComponent(story[4].entryId)+'/#sec-'+encodeURIComponent(story[4].sectionId);detail.append(a);const b=el('a','史事索引 →');b.href='./events.html#'+encodeURIComponent(story[4].id);detail.append(b);}else detail.append(el('p','本年暫無人工選錄的地圖事件；請參考下方完整本年記事。','explore-note'));
 }
 const networkPresets={
 zheng:{title:'鄭國宗室',positions:{'鄭武公':[215,50],'武姜':[545,50],'鄭莊公':[260,175],'共叔段':[630,175],'鄭昭公':[70,350],'鄭厲公':[200,350],'子亹':[330,350],'鄭子':[460,350],'公孫滑':[630,350]},families:[[['鄭武公','武姜'],['鄭莊公','共叔段']],[['鄭莊公'],['鄭昭公','鄭厲公','子亹','鄭子']],[['共叔段'],['公孫滑']]],edges:[],section:'鄭伯克段'},
@@ -198,7 +190,7 @@ $('yearStatus').textContent=covered?'當年君位（試錄；紀年依本站正�
 if(covered)for(const state of states){const d=el('div',undefined,'ruler-state');d.append(el('b',state));for(const [name] of bands[state].filter(([,a,b])=>current>=a&&current<=b)){const p=personName(state,name),button=makeButton(reignName(state,name,current),()=>selectPerson(p,true));button.disabled=!people.some(x=>x.name===p);d.append(button);}rulers.append(d);}
 renderChart();renderAtlas();
 const list=$('eventList');list.replaceChildren();const lines=(data.event||'').split(/\n/).map(s=>s.trim()).filter(Boolean);$('count').textContent=lines.length+' 條記事';if(!lines.length)list.append(el('p','本年記事尚未編錄。'));else for(const line of lines)list.append(el('p',line));
-const links=$('yearLinks');links.replaceChildren();const a=el('a','在完整年表查看本年 →');a.href='./timeline.html#timeline-'+(current<0?'bce-'+(-current):'ce-'+current);links.append(a);
+const links=$('yearLinks');links.replaceChildren();const a=el('a','在完整年表查看本年 →');a.href='./timeline.html?year='+current;links.append(a);const b=el('a','查詢史事索引 →');b.href='./events.html#event-year-'+(current<0?'bce-'+(-current):'ce-'+current);if(timeline.entries[current]?.event?.trim())links.append(b);
 // Match distinctive exact names; these are discovery links, not asserted event identities.
 const matched=people.filter(p=>p.name.length>=3&&lines.some(l=>l.includes(p.name)));for(const p of matched.slice(0,8)){const b=makeButton('探索 '+p.name,()=>selectPerson(p.name,true));links.append(b);}
 }
