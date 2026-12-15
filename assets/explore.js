@@ -52,7 +52,7 @@ const people=[
 ].map(([name,state,aliases,bio,section])=>({name,state,aliases,bio,section}));
 const {neighbors,focusLayout}=await import('./relationships.mjs');
 const {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows}=await import('./succession.mjs');
-const {validateMaps,snapshotAt}=await import('./maps.mjs');
+const {validateMaps,snapshotAt,explorationYears}=await import('./maps.mjs');
 const [timeline,site,profiles,storyPeople,eventData,relationshipData,successionData,mapData]=await Promise.all(['timeline-data.json','site-data.json','people-data.json','story-people.json','assets/event-data.json','assets/relationship-data.json','assets/succession-data.json','assets/map-data.json'].map(async p=>{const r=await fetch('./'+p);if(!r.ok)throw Error(p);return r.json();}));
 const rel=relationshipData.relations;
 const succession=validateSuccession(successionData,profiles),maps=validateMaps(mapData);
@@ -61,7 +61,7 @@ const activeTerms=(state,y)=>byState.has(state)?atYear(byState.get(state),y):[];
 const countryPicker=$('stateSelect');const previousState=countryPicker.value;countryPicker.replaceChildren();for(const state of states){const option=el('option',state);option.value=state;countryPicker.append(option);}if(states.includes(previousState))countryPicker.value=previousState;
 const legacyPeople=new Map(people.map(p=>[p.name,p]));
 people.splice(0,people.length,...profiles.map(p=>{const old=legacyPeople.get(p.name);return {...p,section:p.sections?.includes(old?.section)?old.section:p.sections?.[0]??''};}));
-const years=Object.keys(timeline.entries).map(Number).filter(n=>Number.isInteger(n)&&n!==0).sort((a,b)=>a-b);
+const years=explorationYears(timeline,maps);
 if(!years.length)throw Error('年表尚無資料');
 const sections=site.dynasties.flatMap(d=>d.chronicles.flatMap(c=>c.entries.flatMap(e=>e.sections.map(s=>({...s,entry:e.id,entryTitle:e.title})))));
 const link=(s,source=false)=>'./'+(source?'sources':'articles')+'/'+encodeURIComponent(s.entry)+'/#sec-'+encodeURIComponent(s.id);
@@ -69,10 +69,10 @@ const named=t=>sections.find(s=>s.title===t);
 const sourceLink=(title,label,source=false)=>{const s=named(title);if(!s)return null;const a=el('a',label||title);a.href=link(s,source);return a;};
 const yearLabel=y=>y<0?'前'+(-y)+'年':y+'年';
 const yearInput=$('year'),jump=$('jump');
-yearInput.min=years[0];yearInput.max=years.at(-1);jump.min=1;jump.max=Math.max(...years.map(Math.abs));
-$('range').textContent='已編錄範圍：'+yearLabel(years[0])+' — '+yearLabel(years.at(-1));
+yearInput.min=years[0];yearInput.max=years.at(-1);jump.min=Math.min(...years.map(Math.abs));jump.max=Math.max(...years.map(Math.abs));
+$('range').textContent='探索範圍：'+yearLabel(years[0])+' — '+yearLabel(years.at(-1));
 const requested=Number(new URLSearchParams(location.search).get('year'));
-let current=years.includes(requested)?requested:years.includes(-707)?-707:years[0],person='鄭莊公';
+let current=years.includes(requested)?requested:requested!==0&&Number.isSafeInteger(requested)?years.reduce((a,b)=>Math.abs(b-requested)<Math.abs(a-requested)?b:a,years[0]):years.includes(-707)?-707:years[0],person='鄭莊公';
 const nearest=n=>years.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a,years[0]);
 function selectYear(n){if(!Number.isFinite(n))return;current=nearest(n);renderYear();}
 function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;const preferred=Object.keys(networkPresets).find(k=>Object.hasOwn(networkPresets[k].positions,name));networkMode=preferred||'focus';if(scroll){$('storyGraph').hidden=false;$('storyGraph').scrollIntoView({behavior:'smooth'});}renderPeople();}
@@ -216,5 +216,5 @@ function renderSuccession(){
  family.append(el('h3','即位次序（試錄區間）'));
  for(const [{term:t,returned},i] of successionRows(data).map((x,i)=>[x,i])){if(i)root.append(el('span','→','succession-arrow'));const x=makeButton('',()=>{selectYear(t.from);selectPerson(t.person,true);});x.append(el('b',t.label),el('small',yearLabel(t.from)+(t.from!==t.to?'—'+yearLabel(t.to):'')));if(returned)x.append(el('small','再次在位'));root.append(x);}
 }
-yearInput.addEventListener('input',()=>selectYear(Number(yearInput.value)));$('prev').addEventListener('click',()=>selectYear(years[years.indexOf(current)-1]));$('next').addEventListener('click',()=>selectYear(years[years.indexOf(current)+1]));$('go').addEventListener('click',()=>{if(!jump.value||!Number.isInteger(Number(jump.value))||Number(jump.value)<1){$('yearStatus').textContent='請輸入有效的西元前年份。';return;}selectYear(-Number(jump.value));});jump.addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});initStory();$('stateSelect').addEventListener('change',renderSuccession);document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>{const z=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(z));b.textContent=z?'縮回全圖':'放大圖面';$(b.dataset.zoom).parentElement.classList.toggle('is-zoomed',z);}));renderYear();renderPeople();renderSuccession();
+yearInput.addEventListener('input',()=>selectYear(Number(yearInput.value)));$('prev').addEventListener('click',()=>selectYear(years[years.indexOf(current)-1]));$('next').addEventListener('click',()=>selectYear(years[years.indexOf(current)+1]));$('go').addEventListener('click',()=>{if(!jump.value||!Number.isInteger(Number(jump.value))||Number(jump.value)<1){$('yearStatus').textContent='請輸入有效的西元前年份。';return;}const target=-Number(jump.value);if(!years.includes(target)){$('yearStatus').textContent='請選擇探索範圍內的年份；更早紀年可查閱完整年表。';return;}selectYear(target);});jump.addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});initStory();$('stateSelect').addEventListener('change',renderSuccession);document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>{const z=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(z));b.textContent=z?'縮回全圖':'放大圖面';$(b.dataset.zoom).parentElement.classList.toggle('is-zoomed',z);}));renderYear();renderPeople();renderSuccession();if(requested!==0&&Number.isSafeInteger(requested)&&!years.includes(requested)){$('yearStatus').append(document.createTextNode(' 原指定年份不在探索範圍，'));const a=el('a','查看該年完整年表 →');a.href='./timeline.html?year='+requested;$('yearStatus').append(a);}
 })().catch(e=>{document.getElementById('yearStatus').textContent='資料載入失敗，請重新整理或閱讀完整年表。';document.getElementById('personPanel').textContent='人物索引暫時無法載入。';console.error(e);});
