@@ -52,9 +52,10 @@ const people=[
 ].map(([name,state,aliases,bio,section])=>({name,state,aliases,bio,section}));
 const {neighbors,focusLayout}=await import('./relationships.mjs');
 const {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows}=await import('./succession.mjs');
-const [timeline,site,profiles,storyPeople,eventData,relationshipData,successionData]=await Promise.all(['timeline-data.json','site-data.json','people-data.json','story-people.json','assets/event-data.json','assets/relationship-data.json','assets/succession-data.json'].map(async p=>{const r=await fetch('./'+p);if(!r.ok)throw Error(p);return r.json();}));
+const {validateMaps,snapshotAt}=await import('./maps.mjs');
+const [timeline,site,profiles,storyPeople,eventData,relationshipData,successionData,mapData]=await Promise.all(['timeline-data.json','site-data.json','people-data.json','story-people.json','assets/event-data.json','assets/relationship-data.json','assets/succession-data.json','assets/map-data.json'].map(async p=>{const r=await fetch('./'+p);if(!r.ok)throw Error(p);return r.json();}));
 const rel=relationshipData.relations;
-const succession=validateSuccession(successionData,profiles),[start,end]=succession.mapRange;
+const succession=validateSuccession(successionData,profiles),maps=validateMaps(mapData);
 const states=succession.states.map(s=>s.state),byState=new Map(succession.states.map(s=>[s.state,s]));
 const activeTerms=(state,y)=>byState.has(state)?atYear(byState.get(state),y):[];
 const countryPicker=$('stateSelect');const previousState=countryPicker.value;countryPicker.replaceChildren();for(const state of states){const option=el('option',state);option.value=state;countryPicker.append(option);}if(states.includes(previousState))countryPicker.value=previousState;
@@ -76,13 +77,6 @@ function selectYear(n){if(!Number.isFinite(n))return;current=nearest(n);renderYe
 function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;const preferred=Object.keys(networkPresets).find(k=>Object.hasOwn(networkPresets[k].positions,name));networkMode=preferred||'focus';if(scroll){$('storyGraph').hidden=false;$('storyGraph').scrollIntoView({behavior:'smooth'});}renderPeople();}
 function makeButton(text,action){const b=el('button',text);b.type='button';b.addEventListener('click',action);return b;}
 
-/* Illustrative relative geography, not historical boundaries or surveyed positions. */
-const places={
-'晉':[120,63,'翼；今山西南部一帶'],'曲沃':[190,105,'曲沃邑；晉國旁支封邑，非獨立諸侯國'],'周':[92,185,'王畿／洛邑一帶'],'鄭':[243,205,'新鄭一帶'],'衛':[307,80,'朝歌一帶'],
-'宋':[445,218,'商丘一帶'],'魯':[578,140,'曲阜一帶'],'齊':[666,64,'臨淄一帶'],
-'陳':[370,305,'宛丘一帶'],'蔡':[296,375,'上蔡一帶'],'楚':[95,405,'江漢及其附近；楚都地望存疑'],
-'隨':[235,465,'漢東隨地一帶']
-};
 const atlasStories=eventData.events.map(e=>[e.year,e.title,e.states,e.summary,e]);
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},label){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(label!==undefined)n.textContent=label;return n;}
@@ -91,21 +85,24 @@ let mapState='鄭',networkMode='zheng';
 function renderAtlas(){
  const root=$('atlasMap'),detail=$('atlasDetail'),picks=$('atlasEvents');root.replaceChildren();detail.replaceChildren();picks.replaceChildren();
  for(const [y,t] of [...atlasStories].sort((a,b)=>a[0]-b[0])){const b=makeButton(yearLabel(y)+' '+t,()=>selectYear(y));b.setAttribute('aria-pressed',String(y===current));b.disabled=!years.includes(y);picks.append(b);}
- if(current<start||current>end){root.append(svg('text',{x:380,y:250,'text-anchor':'middle',class:'map-region'},'此年不在地圖試錄範圍'));detail.append(el('p','仍可使用本年記事與完整年表。'));return;}
- const story=atlasStories.find(x=>x[0]===current),marked=story?story[2]:[];
+ const snapshot=snapshotAt(maps,current);
+ if(!snapshot){root.append(svg('text',{x:380,y:250,'text-anchor':'middle',class:'map-region'},'此年不在地圖試錄範圍'));detail.append(el('p','仍可使用本年記事與完整年表。'));return;}
+ const stories=atlasStories.filter(x=>x[0]===current),marked=new Set(stories.flatMap(s=>s[2]));
+ if(!snapshot.points.some(p=>p.state===mapState))mapState=snapshot.points[0].state;
  root.append(svg('rect',{x:0,y:0,width:760,height:500,class:'map-ground'}));
- for(const [x,y,t] of [[34,32,'中原與東方諸國'],[32,340,'南方諸國'],[710,420,'東 →']])root.append(svg('text',{x,y,class:'map-region','text-anchor':x>700?'end':'start'},t));
+ root.append(svg('text',{x:22,y:26,class:'map-region'},snapshot.title));
  root.append(svg('path',{d:'M710 96 V38 M703 49 L710 38 L717 49',class:'map-compass'}),svg('text',{x:710,y:27,'text-anchor':'middle',class:'map-region'},'北'));
- for(const [state,[x,y,place]] of Object.entries(places)){
- const active=marked.includes(state),selected=state===mapState;const g=svg('g',{class:'map-node'+(active?' event':'')+(selected?' selected':'')+(state==='楚'?' uncertain':''),transform:'translate('+x+' '+y+')'});
+ for(const {state,x,y,description,uncertain} of snapshot.points){
+ const active=marked.has(state),selected=state===mapState,g=svg('g',{class:'map-node'+(active?' event':'')+(selected?' selected':'')+(uncertain?' uncertain':''),transform:'translate('+x+' '+y+')'});
  g.append(svg('circle',{r:22,class:'map-dot'}),svg('text',{y:1,'text-anchor':'middle','dominant-baseline':'middle',class:'map-name'},state));
- const terms=activeTerms(state,current),names=terms.map(t=>t.label);
- if(names.length)g.append(svg('text',{y:37,'text-anchor':'middle',class:'map-ruler'},terms.map(t=>reignLabel(t,current)).join('／')));
- const title=svg('title',{},state+'：'+place+(names.length?'；'+names.join('、'):''));g.append(title);svgButton(g,state+'，'+place+(active?'，本年選錄事件相關':''),()=>{mapState=state;renderAtlas();});root.append(g);}
- const terms=activeTerms(mapState,current),names=terms.map(t=>t.label);
- detail.append(el('p',yearLabel(current)+' · '+mapState,'eyebrow'),el('h3',mapState+'｜'+places[mapState][2]),el('p',names.length?'君位（試錄）：'+terms.map(t=>reignLabel(t,current)).join('、'):'君位尚未試錄。','explore-note'));
- for(const t of terms){const name=t.person;if(people.some(p=>p.name===name))detail.append(makeButton('查看 '+name,()=>selectPerson(name,true)));}
- if(story){detail.append(el('h4',story[1]),el('p',story[3]),el('p',marked.includes(mapState)?'此國與選錄事件有關。':'此國不在本則選錄事件之內。','explore-note'));const a=el('a','閱讀紀事 →');a.href='./articles/'+encodeURIComponent(story[4].entryId)+'/#sec-'+encodeURIComponent(story[4].sectionId);detail.append(a);const b=el('a','史事索引 →');b.href='./events.html#'+encodeURIComponent(story[4].id);detail.append(b);}else detail.append(el('p','本年暫無人工選錄的地圖事件；請參考下方完整本年記事。','explore-note'));
+ const terms=activeTerms(state,current);
+ if(terms.length)g.append(svg('text',{y:37,'text-anchor':'middle',class:'map-ruler'},terms.map(t=>reignLabel(t,current)).join('／')));
+ g.append(svg('title',{},state+'：'+description));svgButton(g,state+'，'+description+(active?'，本年選錄事件相關':''),()=>{mapState=state;renderAtlas();});root.append(g);}
+ const point=snapshot.points.find(p=>p.state===mapState),terms=activeTerms(mapState,current);
+ detail.append(el('p',yearLabel(current)+' · '+mapState,'eyebrow'),el('h3',mapState+'｜'+point.description),el('p',snapshot.notes,'explore-note'),el('p',terms.length?'君位（試錄）：'+terms.map(t=>reignLabel(t,current)).join('、'):'君位尚未試錄。','explore-note'));
+ for(const t of terms)detail.append(makeButton('查看 '+t.person,()=>selectPerson(t.person,true)));
+ for(const story of stories){detail.append(el('h4',story[1]),el('p',story[3]),el('p',story[2].includes(mapState)?'此國與選錄事件有關。':'此國不在本則選錄事件之內。','explore-note'));const a=el('a','閱讀紀事 →');a.href='./articles/'+encodeURIComponent(story[4].entryId)+'/#sec-'+encodeURIComponent(story[4].sectionId);detail.append(a);const b=el('a','史事索引 →');b.href='./events.html#'+encodeURIComponent(story[4].id);detail.append(b);}
+ if(!stories.length)detail.append(el('p','本年暫無人工選錄的地圖事件；請參考下方完整本年記事。','explore-note'));
 }
 const networkPresets={
 zheng:{title:'鄭國宗室',positions:{'鄭武公':[215,50],'武姜':[545,50],'鄭莊公':[260,175],'共叔段':[630,175],'鄭昭公':[70,350],'鄭厲公':[200,350],'子亹':[330,350],'鄭子':[460,350],'公孫滑':[630,350]},families:[[['鄭武公','武姜'],['鄭莊公','共叔段']],[['鄭莊公'],['鄭昭公','鄭厲公','子亹','鄭子']],[['共叔段'],['公孫滑']]],edges:[],section:'鄭伯克段'},
