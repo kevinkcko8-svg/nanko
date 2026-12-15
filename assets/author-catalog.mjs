@@ -40,12 +40,12 @@ function rows(){
  if(kind==='succession')return data.succession.states.flatMap((s,i)=>s.terms.map((t,j)=>({key:i+':'+j,label:s.state+' · '+t.label+' '+t.from+'～'+t.to,v:{...t,state:s.state}})));
  return data.maps.snapshots.map((v,i)=>({key:String(i),label:v.title+' '+v.from+'～'+v.to,v}));
 }
-function fillPicker(){pick.replaceChildren(opt('','新增資料'));for(const r of rows().filter(r=>!filter.value.trim()||r.label.includes(filter.value.trim())))pick.append(opt(r.key,r.label));if([...pick.options].some(o=>o.value===selected))pick.value=selected;else pick.value='';}
+function fillPicker(){pick.replaceChildren(opt('','新增資料'));for(const r of rows().filter(r=>r.key===selected||!filter.value.trim()||r.label.includes(filter.value.trim())))pick.append(opt(r.key,r.label));if([...pick.options].some(o=>o.value===selected))pick.value=selected;else pick.value='';}
 const sectionRows=()=>allEntries(data.site).flatMap(e=>e.sections.map(s=>({key:e.id+'/'+s.id,label:e.title+' / '+s.title,title:s.title})));
 const peopleOpts=()=>data.people.map(p=>[p.name,p.name+' · '+p.state]);
 function field(k,t,v='',options=null,multi=false,parent=form){
  let n;if(options){n=el('select');n.multiple=multi;if(!multi)n.append(opt('','請選擇'));for(const [a,b] of options)n.append(opt(a,b));if(multi){for(const o of n.options)o.selected=(v||[]).includes(o.value);}else n.value=v??'';}
- else{n=el(k==='bio'||k==='summary'||k==='notes'||k==='aliases'||k==='overrides'||k==='description'?'textarea':'input');if(n.tagName==='TEXTAREA')n.rows=3;n.value=v??'';}
+ else{n=el(k==='bio'||k==='summary'||k==='notes'||k==='aliases'||k==='overrides'||k==='description'||k==='states'?'textarea':'input');if(n.tagName==='TEXTAREA')n.rows=3;n.value=v??'';}
  n.addEventListener('input',()=>{dirty=true;});fields[k]=n;label(t,n,parent);return n;
 }
 const val=k=>fields[k]?.value.trim()??'',vals=k=>Array.from(fields[k]?.selectedOptions??[],o=>o.value);
