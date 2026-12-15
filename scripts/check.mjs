@@ -9,7 +9,7 @@ for(const name of ['app.js','scripts/build.mjs','assets/explore.js']){const resu
 const entries=JSON.parse(read('site-data.json')).dynasties.flatMap(d=>d.chronicles.flatMap(c=>c.entries));
 const dynasties=JSON.parse(read('site-data.json')).dynasties;
 for(const d of dynasties)for(const c of d.chronicles){assert.ok(read('contents.html').includes(c.name),'missing chronicle group '+c.name);if(c.title)assert.ok(read('contents.html').includes(c.title),'missing chronicle theme '+c.title);}
-const files=['index.html','contents.html','sources.html','community.html','about.html',...entries.flatMap(e=>[`articles/${e.id}/index.html`,`sources/${e.id}/index.html`])];
+const files=['index.html','contents.html','sources.html','community.html','about.html','events.html',...entries.flatMap(e=>[`articles/${e.id}/index.html`,`sources/${e.id}/index.html`])];
 const unescape=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 for(const file of files){
  const html=read(file);
@@ -103,3 +103,17 @@ assert.throws(()=>validateEditorial(invalid,[testEntry]),/Unverified source quot
 assert.equal(markedPassages('甲。或曰乙。或曰丙。').length,2);
 assert.ok(renderCommentary(testEntry,fixture,s=>s.replaceAll('<','&lt;')).includes('&lt;測試>'));
 console.log('PASS: '+marked+' explicit 或曰 markers; '+comparisons+' source-verified comparison groups.');
+
+import {validateEvents,timelineRows} from './events.mjs';
+const eventData=JSON.parse(read('assets/event-data.json'));
+const curated=validateEvents(eventData,timelineData,entries);
+const archive=read('events.html');
+const eventRows=timelineRows(timelineData);
+assert.equal((archive.match(/class="event-item event-year-row"/g)||[]).length,eventRows.length,'event year rows missing');
+assert.deepEqual([...archive.matchAll(/<div class="event-original">(.*?)<\/div>/gs)].map(x=>unescape(x[1])),eventRows.map(x=>x.text),'timeline text changed');
+for(const e of curated){assert.ok(archive.includes('id="'+e.id+'"'));assert.ok(read('articles/'+e.entryId+'/index.html').includes('events.html#'+e.id),'missing reverse event link');}
+const badEvents=structuredClone(eventData);if(badEvents.events.length){badEvents.events[0].sectionId='not-a-section';assert.throws(()=>validateEvents(badEvents,timelineData,entries),/Invalid event section/);}
+assert.ok(read('explore.html').includes('href="./events.html"'));
+assert.ok(read('timeline.html').includes('href="./events.html"'));
+const eventSyntax=spawnSync(process.execPath,['--check',path.join(root,'assets/events.js')],{encoding:'utf8'});assert.equal(eventSyntax.status,0,eventSyntax.stderr);
+console.log('PASS: '+curated.length+' curated event links and '+eventRows.length+' exact chronology entries.');
