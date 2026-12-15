@@ -64,18 +64,21 @@ const maintenance=spawnSync(process.execPath,[path.join(root,'scripts/nanko-main
 assert.equal(maintenance.status,0,'maintenance audit: '+maintenance.stderr+maintenance.stdout);
 const audit=JSON.parse(maintenance.stdout);
 assert.equal(audit.stats.sections,entries.reduce((n,e)=>n+e.sections.length,0),'maintenance section count');
-assert.ok(read('explore.html').includes('id="history-game"'),'history quiz missing');
+assert.ok(read('explore.html').includes('id="history-game"'),'history debate missing');
 for(const name of ['assets/history-game.js','assets/public.js','scripts/nanko-maintain.mjs']){
  const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});
  assert.equal(p.status,0,name+': '+p.stderr);
 }
-// Verify the quiz generator against published data without needing a browser.
-const quizSource=read('assets/history-game.js').split('\n(function initGame(){')[0];
-const quizPool=new Function(quizSource+'\nreturn questionPool;')();
-const quiz=quizPool(JSON.parse(read('site-data.json')),JSON.parse(read('people-data.json')),JSON.parse(read('story-people.json')),timelineData);
-for(const mode of ['person','chapter','year'])assert.ok(quiz.some(q=>q.mode===mode),'quiz mode empty: '+mode);
-for(const q of quiz){assert.ok(!q.alternatives.includes(q.answer));assert.ok(new Set(q.alternatives).size>=3);assert.ok(q.href.startsWith('./'));}
-console.log('PASS: maintenance audit and '+quiz.length+' data-driven quiz candidates.');
+// Check every curated quotation and its actual generated source anchor.
+const debateSource=read('assets/history-game.js').split('\n(function initGame(){')[0];
+const resolveDebates=new Function(debateSource+'\nreturn resolveDebates;')();
+const debates=resolveDebates(JSON.parse(read('assets/history-debates.json')),JSON.parse(read('site-data.json')));
+assert.ok(debates.length>0,'debate topics empty');
+for(const d of debates)for(const e of [...d.support,...d.challenge]){
+ const [file,anchor]=e.href.slice(2).split('#');
+ assert.ok(read(file+'index.html').includes('id="'+decodeURIComponent(anchor)+'"'),'missing debate source anchor: '+e.href);
+}
+console.log('PASS: maintenance audit and '+debates.length+' source-verified debates.');
 
 const shelfSyntax=spawnSync(process.execPath,['--check',path.join(root,'assets/reading-shelf.js')],{encoding:'utf8'});
 assert.equal(shelfSyntax.status,0,shelfSyntax.stderr);
