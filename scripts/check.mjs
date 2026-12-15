@@ -154,3 +154,17 @@ const future=structuredClone(successionFixture);future.states.push({state:'測�
 const yearsAcross=chartWindow(future,1);assert.ok(!yearsAcross.includes(0)&&yearsAcross.includes(1));assert.equal(reignLabel(future.states.at(-1).terms[0],1),'測試君三年');
 const badSuccession=structuredClone(successionFixture);badSuccession.states[0].terms[0].from=0;assert.throws(()=>validateSuccession(badSuccession,relationshipPeople),/Invalid succession term/);
 console.log('PASS: '+successionFixture.states.length+' succession states, '+successionFixture.states.reduce((n,s)=>n+s.terms.length,0)+' ruler intervals, dynamic chart and regnal exceptions.');
+
+import {validateMaps,snapshotAt} from '../assets/maps.mjs';
+import {paths as catalogPaths,validateCatalog,applyBundle,equal as catalogEqual} from '../assets/catalog-core.mjs';
+const catalog=Object.fromEntries(Object.entries(catalogPaths).map(([k,p])=>[k,JSON.parse(read(p))]));
+validateCatalog(catalog);const maps=validateMaps(catalog.maps);
+assert.ok(snapshotAt(maps,-707)?.points.some(p=>p.state==='鄭'));assert.equal(snapshotAt(maps,-841),null);
+const overlap=structuredClone(maps);overlap.snapshots.push({...structuredClone(maps.snapshots[0]),id:'overlap'});assert.throws(()=>validateMaps(overlap),/overlapping/);
+const sample=structuredClone(catalog.people);sample[0].bio+='（測試）';const bundle={version:1,changes:{people:{base:catalog.people,value:sample}}};
+assert.equal(applyBundle(catalog,bundle).people[0].bio,sample[0].bio);assert.ok(!catalogEqual(catalog.people,sample));
+const conflict=structuredClone(catalog);conflict.people[0].bio+='（公開版本變動）';assert.throws(()=>applyBundle(conflict,bundle),/公開版本已變動/);
+assert.throws(()=>applyBundle(catalog,{version:1,changes:{'../../bad':{base:0,value:1}}}),/不允許/);
+for(const name of ['assets/author-catalog.mjs','assets/catalog-core.mjs','assets/maps.mjs','scripts/nanko-publish.mjs']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
+assert.ok(read('author-7c4f1e.html').includes('openCatalogEditor'));
+console.log('PASS: dated map snapshots, complete catalog cross-validation, publication conflicts and file allowlist.');
