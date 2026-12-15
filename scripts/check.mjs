@@ -132,3 +132,12 @@ for(const name of ['assets/author-editorial.mjs','assets/author-editorial-core.m
 assert.ok(read('author-7c4f1e.html').includes('openEditorialEditor'));
 assert.ok(read('scripts/package.mjs').includes("'editorial-data.json'"));
 console.log('PASS: author commentary draft merge, conflict detection and source quotation validation.');
+
+import {validateRelations,neighbors,focusLayout} from '../assets/relationships.mjs';
+const relationshipData=JSON.parse(read('assets/relationship-data.json'));
+const relationshipPeople=JSON.parse(read('people-data.json'));
+const relationships=validateRelations(relationshipData,relationshipPeople,entries);
+for(const p of relationshipPeople){const groups=neighbors(relationships,p.name);assert.equal(new Set(groups.map(g=>g.name)).size,groups.length);const layout=focusLayout(p.name,groups);assert.equal(layout.edges.length,groups.length);for(const [a,b] of layout.edges)assert.ok(layout.positions[a]&&layout.positions[b]);}
+const badRelations=structuredClone(relationshipData);if(badRelations.relations.length){badRelations.relations[0].a='未建檔測試人物';assert.throws(()=>validateRelations(badRelations,relationshipPeople,entries),/Invalid relationship/);}
+for(const name of ['assets/relationships.mjs','assets/people.js']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
+console.log('PASS: '+relationships.length+' shared relationship records, '+relationshipPeople.length+' person graph layouts.');
