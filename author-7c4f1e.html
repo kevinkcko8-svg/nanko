@@ -14,6 +14,7 @@
     .gate-card input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b9c2b7;background:white;margin:10px 0}
     .gate-error{min-height:22px;color:#9c3f35;font-size:13px}.gate-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     #authorWorkspace[hidden]{display:none!important}
+  #authorEditorialPanel{padding:24px max(20px,calc((100% - 950px)/2));background:#f7f5ef;border-bottom:1px solid #d9ddd4;scroll-margin-top:16px}#authorEditorialPanel[hidden]{display:none!important}.editorial-panel-head,.editorial-panel-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.editorial-panel-head{justify-content:space-between}.editorial-panel-head h2{margin:0}.editorial-note{color:#55645a;font-size:14px;line-height:1.7}.editorial-field{display:grid;gap:6px;margin:14px 0;font-size:14px}.editorial-field select,.editorial-field textarea{font:inherit;box-sizing:border-box;width:100%;padding:10px;border:1px solid #b9c2b7;background:#fff;color:#23352b}.editorial-field textarea{resize:vertical;line-height:1.6}.editorial-block{border-top:1px solid #d9ddd4;padding-top:15px;margin-top:20px}.editorial-section{border-bottom:1px solid #d9ddd4;padding:12px 0}.editorial-section>summary{cursor:pointer;font-weight:600}.editorial-group{border-top:1px solid #b9c2b7;padding:14px 0;margin:12px 0}.editorial-account{margin:12px 0;padding:0 12px;border-left:2px solid #b9c2b7}.editorial-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:240px;overflow:auto;background:white;padding:12px}.editorial-panel-actions{margin-top:20px}#editorialStatus{min-height:24px;color:#355749;overflow-wrap:anywhere}
   </style>
 </head>
 <body>
@@ -32,7 +33,7 @@
   </section>
 
   <div id="authorWorkspace" hidden>
-    <div style="padding:10px 22px;background:#e9eee5;font-size:13px">作者工作台：草稿會儲存在目前瀏覽器。 <a href="index.html" style="text-decoration:underline">返回公開閱讀版 →</a>　<button id="openTimelineEditor" type="button" class="text-button" style="text-decoration:underline">編輯年表 →</button> <button id="lockWorkspace" class="text-button" type="button" style="float:right">鎖定工作台</button></div>
+    <div style="padding:10px 22px;background:#e9eee5;font-size:13px">作者工作台：草稿會儲存在目前瀏覽器。 <a href="index.html" style="text-decoration:underline">返回公開閱讀版 →</a>　<button id="openTimelineEditor" type="button" class="text-button" style="text-decoration:underline">編輯年表 →</button> <button id="openEditorialEditor" type="button" class="text-button" style="text-decoration:underline">評論與史料對讀 →</button> <button id="lockWorkspace" class="text-button" type="button" style="float:right">鎖定工作台</button></div>
     <section id="authorTimelinePanel" hidden style="padding:22px;background:#f7f5ef;border-bottom:1px solid #d9ddd4">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><h2 style="margin:0">新增／編輯年表</h2><button id="closeTimelineEditor" class="text-button" type="button">關閉 ×</button></div>
       <p style="margin:10px 0 20px;color:#667268">輸入西元年份，再填入中國史書紀年及事件。已存在的年份會載入原資料，方便修改。</p>
@@ -63,6 +64,14 @@
       </section>
       <p style="font-size:13px;color:#667268">儲存後會保留在此瀏覽器的草稿中；下載 JSON 並替換 GitHub 倉庫根目錄的 timeline-data.json 後，訪客才會看見修改。</p>
     </section>
+<section id="authorEditorialPanel" hidden aria-labelledby="editorialPanelTitle">
+  <div class="editorial-panel-head"><h2 id="editorialPanelTitle">主編評論與史料對讀</h2><button id="closeEditorialEditor" class="text-button" type="button">關閉 ×</button></div>
+  <p class="editorial-note">使用已發布的紀事與史料，草稿只留在目前瀏覽器。若剛新增正文或史料，請先發布，再重新載入篇目。匯出時會合併最新公開評論資料，若同一篇已在別處更新則停止，避免覆蓋。</p>
+  <label class="editorial-field">選擇紀事<select id="editorialEntry" disabled></select></label>
+  <div id="editorialForm"></div>
+  <div class="editorial-panel-actions"><button id="saveEditorial" class="primary-button" type="button" disabled>儲存本篇草稿</button><button id="downloadEditorial" class="small-button" type="button" disabled>下載 editorial-data.json</button><button id="refreshEditorial" class="small-button" type="button">重新載入篇目</button><button id="discardEditorial" class="small-button" type="button" disabled>捨棄本篇本機草稿</button></div>
+  <p id="editorialStatus" role="status" aria-live="polite"></p>
+</section>
         <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="#/" aria-label="南柯紀事首頁"><span class="brand-mark">柯</span><span class="brand-name">南柯紀事</span></a>
@@ -101,6 +110,7 @@
         window.NANKE_READY=fetch('./site-data.json?author='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('site-data.json 載入失敗');return r.json()}).then(d=>{window.NANKE_DATA=d;return d}).catch(e=>{console.warn(e);return window.NANKE_DATA});
         await addScript('./app.js');
         await addScript('./assets/dev-log-editor.js');
+        import('./assets/author-editorial.mjs').catch(err=>{console.error(err);const b=document.getElementById('openEditorialEditor');b.disabled=true;b.textContent='評論工具載入失敗';});
         loaded=true;gate.hidden=true;workspace.hidden=false;error.textContent='';
       }catch(err){console.error(err);error.textContent='工作台載入失敗，請重新整理後再試。';sessionStorage.removeItem(SESSION);submit.disabled=false;loading=false;}
     }
