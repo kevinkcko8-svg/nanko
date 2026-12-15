@@ -1,0 +1,12 @@
+/* Editorial notes: separate from the original and translation. */
+.editorial-apparatus,.editorial-commentary{border-block:1px solid #8c8b8055;margin:24px 0;padding:16px 0}
+.editorial-apparatus .eyebrow,.editorial-commentary .eyebrow{margin:0 0 8px}
+.editorial-comparison h3,.editorial-commentary h3{margin:16px 0 8px}
+.editorial-comparison figure{margin:0;padding:12px 0;border-top:1px solid #8c8b803b}
+.editorial-comparison figcaption{font-size:.9rem;font-weight:600}
+.editorial-comparison blockquote{margin:9px 0;white-space:pre-wrap;font-size:1.05rem;line-height:1.8}
+.editorial-comparison p,.editorial-marks p{margin:8px 0}
+.editorial-marks summary{cursor:pointer;font-weight:600}
+.editorial-marks li{margin:8px 0;line-height:1.8}
+.editorial-text{white-space:pre-wrap;line-height:1.9}
+.source-card[id]{scroll-margin-top:100px}
