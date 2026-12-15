@@ -85,7 +85,7 @@ let mapState='鄭',networkMode='zheng';
 function renderAtlas(){
  const root=$('atlasMap'),detail=$('atlasDetail'),picks=$('atlasEvents');root.replaceChildren();detail.replaceChildren();picks.replaceChildren();
  for(const [y,t] of [...atlasStories].sort((a,b)=>a[0]-b[0])){const b=makeButton(yearLabel(y)+' '+t,()=>selectYear(y));b.setAttribute('aria-pressed',String(y===current));b.disabled=!years.includes(y);picks.append(b);}
- const snapshot=snapshotAt(maps,current);
+ const snapshot=snapshotAt(maps,current);$('atlasRange').textContent=snapshot?snapshot.title+' · '+yearLabel(snapshot.from)+'—'+yearLabel(snapshot.to):'本年地圖尚未試錄';
  if(!snapshot){root.append(svg('text',{x:380,y:250,'text-anchor':'middle',class:'map-region'},'此年不在地圖試錄範圍'));detail.append(el('p','仍可使用本年記事與完整年表。'));return;}
  const stories=atlasStories.filter(x=>x[0]===current),marked=new Set(stories.flatMap(s=>s[2]));
  if(!snapshot.points.some(p=>p.state===mapState))mapState=snapshot.points[0].state;
