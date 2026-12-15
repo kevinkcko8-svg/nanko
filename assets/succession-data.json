@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "mapRange": [
+    -722,
+    -688
+  ],
+  "states": [
+    {
+      "state": "周",
+      "terms": [
+        {
+          "label": "平王",
+          "person": "周平王",
+          "from": -722,
+          "to": -720,
+          "eraStart": -770,
+          "overrides": {}
+        },
+        {
+          "label": "桓王",
+          "person": "周桓王",
+          "from": -720,
+          "to": -697,
+          "eraStart": -719,
+          "overrides": {}
+        },
+        {
+          "label": "莊王",
+          "person": "周莊王",
+          "from": -697,
+          "to": -688,
+          "eraStart": -696,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "鄭",
+      "terms": [
+        {
+          "label": "莊公",
+          "person": "鄭莊公",
+          "from": -722,
+          "to": -701,
+          "eraStart": -743,
+          "overrides": {}
+        },
+        {
+          "label": "昭公",
+          "person": "鄭昭公",
+          "from": -701,
+          "to": -701,
+          "eraStart": -696,
+          "overrides": {
+            "-701": "昭公（即位）",
+            "-697": "昭公（復位）"
+          }
+        },
+        {
+          "label": "厲公",
+          "person": "鄭厲公",
+          "from": -701,
+          "to": -697,
+          "eraStart": -700,
+          "overrides": {}
+        },
+        {
+          "label": "昭公",
+          "person": "鄭昭公",
+          "from": -697,
+          "to": -695,
+          "eraStart": -696,
+          "overrides": {
+            "-701": "昭公（即位）",
+            "-697": "昭公（復位）"
+          }
+        },
+        {
+          "label": "子亹",
+          "person": "子亹",
+          "from": -695,
+          "to": -694,
+          "eraStart": -694,
+          "overrides": {}
+        },
+        {
+          "label": "鄭子",
+          "person": "鄭子",
+          "from": -694,
+          "to": -688,
+          "eraStart": -693,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "魯",
+      "terms": [
+        {
+          "label": "隱公",
+          "person": "魯隱公",
+          "from": -722,
+          "to": -712,
+          "eraStart": -722,
+          "overrides": {}
+        },
+        {
+          "label": "桓公",
+          "person": "魯桓公",
+          "from": -712,
+          "to": -694,
+          "eraStart": -711,
+          "overrides": {}
+        },
+        {
+          "label": "莊公",
+          "person": "魯莊公",
+          "from": -694,
+          "to": -688,
+          "eraStart": -693,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "齊",
+      "terms": [
+        {
+          "label": "僖公",
+          "person": "齊僖公",
+          "from": -722,
+          "to": -698,
+          "eraStart": -730,
+          "overrides": {}
+        },
+        {
+          "label": "襄公",
+          "person": "齊襄公",
+          "from": -698,
+          "to": -688,
+          "eraStart": -697,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "衛",
+      "terms": [
+        {
+          "label": "桓公",
+          "person": "衛桓公",
+          "from": -722,
+          "to": -719,
+          "eraStart": -734,
+          "overrides": {}
+        },
+        {
+          "label": "州吁",
+          "person": "州吁",
+          "from": -719,
+          "to": -719,
+          "eraStart": null,
+          "overrides": {
+            "-719": "州吁（自立）"
+          }
+        },
+        {
+          "label": "宣公",
+          "person": "衛宣公",
+          "from": -719,
+          "to": -700,
+          "eraStart": -718,
+          "overrides": {}
+        },
+        {
+          "label": "惠公",
+          "person": "衛惠公",
+          "from": -700,
+          "to": -696,
+          "eraStart": -699,
+          "overrides": {
+            "-688": "惠公十三年（復位）"
+          }
+        },
+        {
+          "label": "黔牟",
+          "person": "黔牟",
+          "from": -696,
+          "to": -688,
+          "eraStart": -695,
+          "overrides": {}
+        },
+        {
+          "label": "惠公",
+          "person": "衛惠公",
+          "from": -688,
+          "to": -688,
+          "eraStart": -699,
+          "overrides": {
+            "-688": "惠公十三年（復位）"
+          }
+        }
+      ]
+    },
+    {
+      "state": "楚",
+      "terms": [
+        {
+          "label": "武王",
+          "person": "楚武王",
+          "from": -722,
+          "to": -690,
+          "eraStart": -740,
+          "overrides": {}
+        },
+        {
+          "label": "文王",
+          "person": "楚文王",
+          "from": -690,
+          "to": -688,
+          "eraStart": -689,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "宋",
+      "terms": [
+        {
+          "label": "穆公",
+          "person": "宋穆公",
+          "from": -722,
+          "to": -720,
+          "eraStart": -728,
+          "overrides": {}
+        },
+        {
+          "label": "殤公",
+          "person": "宋殤公",
+          "from": -720,
+          "to": -710,
+          "eraStart": -719,
+          "overrides": {}
+        },
+        {
+          "label": "莊公",
+          "person": "宋莊公",
+          "from": -710,
+          "to": -692,
+          "eraStart": -710,
+          "overrides": {}
+        },
+        {
+          "label": "閔公",
+          "person": "宋閔公",
+          "from": -692,
+          "to": -688,
+          "eraStart": -691,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "晉",
+      "terms": [
+        {
+          "label": "鄂侯",
+          "person": "晉鄂侯",
+          "from": -722,
+          "to": -718,
+          "eraStart": -723,
+          "overrides": {}
+        },
+        {
+          "label": "哀侯",
+          "person": "晉哀侯",
+          "from": -718,
+          "to": -709,
+          "eraStart": -717,
+          "overrides": {}
+        },
+        {
+          "label": "小子侯",
+          "person": "晉小子侯",
+          "from": -709,
+          "to": -705,
+          "eraStart": -708,
+          "overrides": {}
+        },
+        {
+          "label": "侯緡",
+          "person": "晉侯緡",
+          "from": -705,
+          "to": -688,
+          "eraStart": -704,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "曲沃",
+      "terms": [
+        {
+          "label": "莊伯",
+          "person": "曲沃莊伯",
+          "from": -722,
+          "to": -716,
+          "eraStart": -730,
+          "overrides": {}
+        },
+        {
+          "label": "武公",
+          "person": "曲沃武公",
+          "from": -716,
+          "to": -688,
+          "eraStart": -715,
+          "overrides": {}
+        }
+      ]
+    }
+  ]
+}
