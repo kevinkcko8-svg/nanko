@@ -1,0 +1,11 @@
+# 南柯紀事｜AI 與離線維護規範
+- 正文由主編撰寫，保留原文、史料、異說及編年次序；不得因功能改版改寫正文。
+- 朝代 → 紀 → 紀事 → 小紀事；以既有 ID 為穩定鍵。人物同名、紀年異說、地望不明者須人工核實。
+- 先讀本檔，優先使用 scripts/nanko-maintain.mjs 的 audit / pack；不重讀全站正文。
+- site-data.json 是正文；assets/translations.json 是獨立白話譯文（接受舊 sec- 前綴和無前綴 ID）。新譯文用無前綴小節 ID，已有譯文不擅自覆寫。
+- people-data.json 和 story-people.json 為人物與小節索引；目前後者仍以標題為鍵，重複標題需先遷移，不可自行猜測人物同一性。
+- timeline-data.json 為編年；西元前年份用負整數，不存在西元 0 年。assets/explore.js 的君位、關係與地望是人工試錄，不自動推算。
+- 探歷史的遊戲由已發布資料即時計算，不應另外手工維護題庫。所有問題需有原文或人物／年表的可追溯連結。
+- articles/、sources/ 等頁面由 scripts/build.mjs 生成；不要手改生成頁。靜態資產置於 assets/，部署由 scripts/package.mjs 包裝。
+- 只改必要檔案，先審閱資料差異，再跑 node scripts/build.mjs、node scripts/check.mjs；本機暫存及備份勿提交。涉及大量結構更改時使用分支。
+- 新功能以可維護、手機可用、低運算額度為優先。AI 僅負責史學理解與必要的新功能開發。不得為補足資料杜撰史實或評論。
