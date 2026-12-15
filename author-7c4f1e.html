@@ -32,7 +32,8 @@
   </section>
 
   <div id="authorWorkspace" hidden>
-    <div style="padding:10px 22px;background:#e9eee5;font-size:13px">作者工作台：草稿會儲存在目前瀏覽器。 <a href="index.html" style="text-decoration:underline">返回公開閱讀版 →</a>　<button id="openTimelineEditor" type="button" class="text-button" style="text-decoration:underline">編輯年表 →</button> <button id="lockWorkspace" class="text-button" type="button" style="float:right">鎖定工作台</button></div>
+    <div style="padding:10px 22px;background:#e9eee5;font-size:13px">作者工作台：草稿會儲存在目前瀏覽器。 <a href="index.html" style="text-decoration:underline">返回公開閱讀版 →</a>　<button id="openTimelineEditor" type="button" class="text-button" style="text-decoration:underline">編輯年表 →</button> <button id="openEditorialEditor" type="button" class="text-button" style="text-decoration:underline">評論與史料對讀 →</button> <button id="lockWorkspace" class="text-button" type="button" style="float:right">鎖定工作台</button></div>
+    <section id="authorEditorialPanel" hidden aria-labelledby="authorEditorialTitle"></section>
     <section id="authorTimelinePanel" hidden style="padding:22px;background:#f7f5ef;border-bottom:1px solid #d9ddd4">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><h2 style="margin:0">新增／編輯年表</h2><button id="closeTimelineEditor" class="text-button" type="button">關閉 ×</button></div>
       <p style="margin:10px 0 20px;color:#667268">輸入西元年份，再填入中國史書紀年及事件。已存在的年份會載入原資料，方便修改。</p>
@@ -101,6 +102,7 @@
         window.NANKE_READY=fetch('./site-data.json?author='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('site-data.json 載入失敗');return r.json()}).then(d=>{window.NANKE_DATA=d;return d}).catch(e=>{console.warn(e);return window.NANKE_DATA});
         await addScript('./app.js');
         await addScript('./assets/dev-log-editor.js');
+        try{await import('./assets/author-editorial.mjs');}catch(err){console.error(err);document.getElementById('openEditorialEditor').disabled=true;document.getElementById('openEditorialEditor').textContent='評論面板暫無法載入';}
         loaded=true;gate.hidden=true;workspace.hidden=false;error.textContent='';
       }catch(err){console.error(err);error.textContent='工作台載入失敗，請重新整理後再試。';sessionStorage.removeItem(SESSION);submit.disabled=false;loading=false;}
     }

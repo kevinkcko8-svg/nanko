@@ -117,3 +117,18 @@ assert.ok(read('explore.html').includes('href="./events.html"'));
 assert.ok(read('timeline.html').includes('href="./events.html"'));
 const eventSyntax=spawnSync(process.execPath,['--check',path.join(root,'assets/events.js')],{encoding:'utf8'});assert.equal(eventSyntax.status,0,eventSyntax.stderr);
 console.log('PASS: '+curated.length+' curated event links and '+eventRows.length+' exact chronology entries.');
+
+import {mergeDraft,validateEntry} from '../assets/author-editorial-core.mjs';
+const publishedFixture={version:1,entries:{e:{commentary:{overview:'原文'}},other:{commentary:{overview:'他篇'}}}};
+const draftFixture={e:{base:publishedFixture.entries.e,value:{commentary:{overview:'新文'}}}};
+assert.equal(mergeDraft(publishedFixture,draftFixture).entries.e.commentary.overview,'新文');
+assert.deepEqual(mergeDraft(publishedFixture,draftFixture).entries.other,publishedFixture.entries.other);
+assert.equal(publishedFixture.entries.e.commentary.overview,'原文');
+assert.throws(()=>mergeDraft({version:1,entries:{e:{commentary:{overview:'新公開版'}}}},draftFixture),/公開版本已變動/);
+assert.ok(!Object.hasOwn(mergeDraft(publishedFixture,{e:{base:publishedFixture.entries.e,value:null}}).entries,'e'));
+assert.doesNotThrow(()=>validateEntry(fixture.entries.e,testEntry));
+assert.throws(()=>validateEntry(invalid.entries.e,testEntry),/引文不是所選史料/);
+for(const name of ['assets/author-editorial.mjs','assets/author-editorial-core.mjs']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
+assert.ok(read('author-7c4f1e.html').includes('openEditorialEditor'));
+assert.ok(read('scripts/package.mjs').includes("'editorial-data.json'"));
+console.log('PASS: author commentary draft merge, conflict detection and source quotation validation.');
