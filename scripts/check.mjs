@@ -59,3 +59,20 @@ for(const name of ['people.html','people-data.json','story-people.json']){
  assert.ok(read('scripts/package.mjs').includes("'"+name+"'"),name+' missing from deployment package');
 }
 console.log(`PASS: ${files.length} pages, all local links/anchors, exact article/source preservation, ${index.length} searchable passages.`);
+
+const maintenance=spawnSync(process.execPath,[path.join(root,'scripts/nanko-maintain.mjs'),'audit','--root',root],{encoding:'utf8'});
+assert.equal(maintenance.status,0,'maintenance audit: '+maintenance.stderr+maintenance.stdout);
+const audit=JSON.parse(maintenance.stdout);
+assert.equal(audit.stats.sections,entries.reduce((n,e)=>n+e.sections.length,0),'maintenance section count');
+assert.ok(read('explore.html').includes('id="history-game"'),'history quiz missing');
+for(const name of ['assets/history-game.js','assets/public.js','scripts/nanko-maintain.mjs']){
+ const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});
+ assert.equal(p.status,0,name+': '+p.stderr);
+}
+// Verify the quiz generator against published data without needing a browser.
+const quizSource=read('assets/history-game.js').split('\n(function initGame(){')[0];
+const quizPool=new Function(quizSource+'\nreturn questionPool;')();
+const quiz=quizPool(JSON.parse(read('site-data.json')),JSON.parse(read('people-data.json')),JSON.parse(read('story-people.json')),timelineData);
+for(const mode of ['person','chapter','year'])assert.ok(quiz.some(q=>q.mode===mode),'quiz mode empty: '+mode);
+for(const q of quiz){assert.ok(!q.alternatives.includes(q.answer));assert.ok(new Set(q.alternatives).size>=3);assert.ok(q.href.startsWith('./'));}
+console.log('PASS: maintenance audit and '+quiz.length+' data-driven quiz candidates.');
