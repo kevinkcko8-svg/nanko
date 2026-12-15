@@ -100,3 +100,7 @@ node scripts/check.mjs
 - `entries[紀事ID].commentary`：主編本人撰寫的 overview（時代概述）、selection（選材理由）、reflection（個人看法），可任填一至三項。未撰寫就省略整個欄位，不顯示空欄，也不由 AI 代署名。
 - 史料 ID 取自 site-data.json 對應小節的 sources[].id。範例參考共和行政題組。資料驗證通過才建置，連結會直達所引史料。作者工作台目前尚不支援編輯此獨立 JSON。
 - 以 `node scripts/build.mjs && node scripts/check.mjs` 驗證後再發布。
+
+
+## 史事索引
+`events.html` 在建置時由 `timeline-data.json` 自動生成每個有記事的年份，原文完整保留。`assets/event-data.json` 儲存人工選錄事件（id、year、title、states、summary、entryId、sectionId），與探歷史地圖共用，不用另維護兩份事件。日期與正文連結須人工核實，未標註國家的年表原文不自動歸國。新增選錄事件後執行 build/check；既有 ID 不任意更改。搜尋與篩選在瀏覽器執行，不需要 AI。
