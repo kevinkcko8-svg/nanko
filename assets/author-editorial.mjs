@@ -85,16 +85,16 @@ async function initialize(){
 }
 function saveCurrent(){
  if(!current||!model||!published)return false;
- try{const value=clean(model);const candidate=clone(drafts);candidate.entries[current]={base:clone(base),value};if(equal(value,base))delete candidate.entries[current];
+ try{const value=clean(model);const candidate=loadDrafts();if(!equal(candidate.entries[current],drafts.entries[current]))throw Error('另一個分頁已修改此篇本機草稿，請先重新載入篇目。');candidate.entries[current]={base:clone(base),value};if(equal(value,base))delete candidate.entries[current];
  const one=clone(published);if(value===null)delete one.entries[current];else one.entries[current]=value;
- validateEditorial(one,entries.map(x=>x.e));persist(candidate);dirty=false;say('已儲存本機評論／對讀草稿，尚未發布。');return true;
+ validateEditorial(one,entries.map(x=>x.e));persist(candidate);selector.selectedOptions[0].textContent=entries.find(x=>x.e.id===current).label+(drafts.entries[current]?'（本機草稿）':'');dirty=false;say('已儲存本機評論／對讀草稿，尚未發布。');return true;
  }catch(e){say('未儲存：'+e.message);return false;}
 }
 open.addEventListener('click',()=>{panel.hidden=false;panel.scrollIntoView({block:'start'});if(!published)initialize();});
 $('closeEditorialEditor').addEventListener('click',()=>{if(dirty&&!confirm('有未儲存的修改，確定關閉？'))return;if(dirty)select(current);panel.hidden=true;});
 selector.addEventListener('change',()=>{const next=selector.value;if(dirty&&!saveCurrent()){selector.value=current;return;}select(next);});
 save.addEventListener('click',saveCurrent);
-discard.addEventListener('click',()=>{if(!current||!confirm('確定捨棄本篇本機評論草稿？不會刪除公開資料。'))return;try{const next=clone(drafts);delete next.entries[current];persist(next);select(current);}catch(e){say(e.message);}});
+discard.addEventListener('click',()=>{if(!current||!confirm('確定捨棄本篇本機評論草稿？不會刪除公開資料。'))return;try{const next=loadDrafts();if(!equal(next.entries[current],drafts.entries[current]))throw Error('另一個分頁已修改此篇本機草稿，請先重新載入篇目。');delete next.entries[current];persist(next);selector.selectedOptions[0].textContent=entries.find(x=>x.e.id===current).label;select(current);}catch(e){say(e.message);}});
 refresh.addEventListener('click',()=>{if(dirty&&!saveCurrent())return;initialize();});
 download.addEventListener('click',async()=>{
  if(dirty&&!saveCurrent())return;
