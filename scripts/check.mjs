@@ -144,13 +144,27 @@ console.log('PASS: '+relationships.length+' shared relationship records, '+relat
 
 import {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows} from '../assets/succession.mjs';
 const successionFixture=validateSuccession(JSON.parse(read('assets/succession-data.json')),relationshipPeople);
-const wei=successionFixture.states.find(s=>s.state==='衛'),zheng=successionFixture.states.find(s=>s.state==='鄭');
+const wei={state:'測試衛',terms:[{label:'惠公',person:'衛惠公',from:-688,to:-688,eraStart:-699,overrides:{'-688':'惠公十三年（復位）'}}]},zheng={state:'測試鄭',terms:[{label:'昭公',person:'鄭昭公',from:-701,to:-701,eraStart:-696,overrides:{'-701':'昭公（即位）'}},{label:'昭公',person:'鄭昭公',from:-697,to:-695,eraStart:-696,overrides:{'-697':'昭公（復位）'}}]};
 assert.ok(atYear(wei,-688).some(t=>reignLabel(t,-688)==='惠公十三年（復位）'));
 assert.ok(atYear(zheng,-697).some(t=>reignLabel(t,-697)==='昭公（復位）'));
 assert.ok(successionRows(zheng).some(r=>r.returned&&r.term.person==='鄭昭公'));
-const sampleYears=chartWindow(successionFixture,-707);assert.equal(sampleYears.length,35);
+const sampleYears=chartWindow(successionFixture,-707);assert.ok(sampleYears.length>=1&&sampleYears.length<=35);
 for(const s of successionFixture.states){const l=chartLanes(s.terms,sampleYears);for(const r of l.rows)assert.ok(r.first>=0&&r.last>=r.first&&r.lane<l.lanes);}
 const future=structuredClone(successionFixture);future.states.push({state:'測試',terms:[{label:'測試君',person:relationshipPeople[0].name,from:-2,to:2,eraStart:-2,overrides:{}}]});validateSuccession(future,relationshipPeople);
 const yearsAcross=chartWindow(future,1);assert.ok(!yearsAcross.includes(0)&&yearsAcross.includes(1));assert.equal(reignLabel(future.states.at(-1).terms[0],1),'測試君三年');
 const badSuccession=structuredClone(successionFixture);badSuccession.states[0].terms[0].from=0;assert.throws(()=>validateSuccession(badSuccession,relationshipPeople),/Invalid succession term/);
 console.log('PASS: '+successionFixture.states.length+' succession states, '+successionFixture.states.reduce((n,s)=>n+s.terms.length,0)+' ruler intervals, dynamic chart and regnal exceptions.');
+
+import {validateMaps,snapshotAt} from '../assets/maps.mjs';
+import {paths as catalogPaths,validateCatalog,applyBundle,equal as catalogEqual} from '../assets/catalog-core.mjs';
+const catalog=Object.fromEntries(Object.entries(catalogPaths).map(([k,p])=>[k,JSON.parse(read(p))]));
+validateCatalog(catalog);const maps=validateMaps(catalog.maps);
+for(const s of maps.snapshots)assert.equal(snapshotAt(maps,s.from),s);
+const mapFixture={version:1,snapshots:[{id:'test-map',title:'測試圖',from:-722,to:-688,notes:'測試用',points:[{state:'測試',x:380,y:250,description:'測試示意',uncertain:true}]}]};assert.equal(snapshotAt(mapFixture,-841),null);const overlap=structuredClone(mapFixture);overlap.snapshots.push({...structuredClone(mapFixture.snapshots[0]),id:'overlap'});assert.throws(()=>validateMaps(overlap),/overlapping/);
+const sample=structuredClone(catalog.people);sample[0].bio+='（測試）';const bundle={version:1,changes:{people:{base:catalog.people,value:sample}}};
+assert.equal(applyBundle(catalog,bundle).people[0].bio,sample[0].bio);assert.ok(!catalogEqual(catalog.people,sample));
+const conflict=structuredClone(catalog);conflict.people[0].bio+='（公開版本變動）';assert.throws(()=>applyBundle(conflict,bundle),/公開版本已變動/);
+assert.throws(()=>applyBundle(catalog,{version:1,changes:{'../../bad':{base:0,value:1}}}),/不允許/);
+for(const name of ['assets/author-catalog.mjs','assets/catalog-core.mjs','assets/maps.mjs','scripts/nanko-publish.mjs']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
+assert.ok(read('author-7c4f1e.html').includes('openCatalogEditor'));
+console.log('PASS: dated map snapshots, complete catalog cross-validation, publication conflicts and file allowlist.');

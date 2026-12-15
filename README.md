@@ -114,3 +114,15 @@ node scripts/check.mjs
 
 ## 君主世系共用資料
 `assets/succession-data.json` 集中管理國別 states、君位 terms（label、person、from、to、eraStart、overrides）。from/to 是已核對的試錄區間，不等同完整在位年；eraStart 是正式元年，可為 null；overrides 保留即位、復位等特殊紀年。交替年份可並列，不視為共同執政。新增國家與君位區間後，當年列國、35 年同步表、即位次序及已收錄的君主間關係自動呈現。既有地圖試錄範圍 mapRange 與專題家譜獨立保留，不因擴增君位資料而推定新地望或血緣。先核實史料，再執行 build/check。
+
+
+## 歷史資料編輯與整合發布
+作者工作台 →「歷史資料與整合發布」。可新增／修改人物、別名、小節索引、直接關係（新增必須選出處）、史事、君位、年代地圖；既有名稱不直接改名以免破壞關聯。地圖資料 `assets/map-data.json` 使用非重疊分期和 760×500 示意座標，未收錄年份留白；同一年多項史事皆可顯示。不是實際地理座標或國界。
+
+各面板的草稿保存在本機。可選擇納入已儲存評論草稿，或將原工作台另行匯出的正文、年表、白話、評論 JSON 加入整合發布包。匯入前請先核對匯出檔與公開版本，舊正文草稿沒有自動合併功能；新紀事須先加入正文、再建立其相關資料。每次儲存會驗證跨檔參照。下載 `nanko-publish.json` 後，在最新本機倉庫執行：
+```sh
+node scripts/nanko-publish.mjs --bundle /path/to/nanko-publish.json
+node scripts/nanko-publish.mjs --bundle /path/to/nanko-publish.json --write
+git diff --stat
+```
+預覽與寫入前都在隔離暫存目錄執行完整 build/check/package；檢查基準版本，拒絕覆蓋其他更新；寫入前備份。確認 git diff 後依既有 GitHub 流程提交即可。不將 GitHub 金鑰放在網頁、不自動推送、不跨裝置同步。發布包及 .nanko-backup-* 不應提交。若已發布，重新載入後可清除本機草稿。未儲存欄位不包含於備份。

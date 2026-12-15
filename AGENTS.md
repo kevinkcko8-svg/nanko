@@ -4,7 +4,7 @@
 - 先讀本檔，優先使用 scripts/nanko-maintain.mjs 的 audit / pack；不重讀全站正文。
 - site-data.json 是正文；assets/translations.json 是獨立白話譯文（接受舊 sec- 前綴和無前綴 ID）。新譯文用無前綴小節 ID，已有譯文不擅自覆寫。
 - people-data.json 和 story-people.json 為人物與小節索引；目前後者仍以標題為鍵，重複標題需先遷移，不可自行猜測人物同一性。
-- timeline-data.json 為編年；西元前年份用負整數，不存在西元 0 年。assets/event-data.json 是史事索引和地圖共用的人工選錄事件，使用穩定的紀事／小節 ID；日期及涉及國家不得由程式猜測。events.html 由建置產生。assets/relationship-data.json 是人物資料庫與探歷史共用的關係資料；保留不同關係稱謂與已有明確紀事連結，未附出處者不要猜測補入。assets/succession-data.json 為共用君位試錄區段與元年、特例，地圖範圍另列 mapRange；未收錄年份不推定君位。assets/explore.js 的家譜預設與地望仍是人工試錄，不自動推算。
+- timeline-data.json 為編年；西元前年份用負整數，不存在西元 0 年。assets/event-data.json 是史事索引和地圖共用的人工選錄事件，使用穩定的紀事／小節 ID；日期及涉及國家不得由程式猜測。events.html 由建置產生。assets/relationship-data.json 是人物資料庫與探歷史共用的關係資料；保留不同關係稱謂與已有明確紀事連結，未附出處者不要猜測補入。assets/succession-data.json 為共用君位試錄區段與元年、特例，地圖範圍獨立由 assets/map-data.json 的非重疊分期控制（舊 mapRange 保留相容）；未收錄年份不推定君位。assets/explore.js 的專題家譜仍為人工試錄；map-data.json 只存有依據的示意點，未知年代不自動補繪。作者工作台可編輯上述資料並匯出發布包；scripts/nanko-publish.mjs 預設只驗證，--write 才套用且先備份，不自動推送。
 - 探歷史的遊戲由已發布資料即時計算，不應另外手工維護題庫。所有問題需有原文或人物／年表的可追溯連結。
 - articles/、sources/ 等頁面由 scripts/build.mjs 生成；不要手改生成頁。靜態資產置於 assets/，部署由 scripts/package.mjs 包裝。
 - 只改必要檔案，先審閱資料差異，再跑 node scripts/build.mjs、node scripts/check.mjs；本機暫存及備份勿提交。涉及大量結構更改時使用分支。
