@@ -36,13 +36,14 @@ const poem=document.querySelector('.vertical-poem');
 if(poem)poem.innerHTML='序時記事<br>逐事而書';
 
 (function initTranslationModes(){
+ if(!/\/articles\/[^/]+(?:\/|$)/.test(location.pathname))return;
  const article=document.querySelector('.reader-layout article'),header=article?.querySelector('.article-header');
  const sections=Array.from(article?.querySelectorAll('.reading-section')||[]);
  if(!header||!sections.length)return;
  const controls=document.createElement('div');controls.className='translation-modes';
  controls.setAttribute('role','group');controls.setAttribute('aria-label','閱讀模式');
  const hint=document.createElement('p');hint.className='translation-hint';
- const modes=[['original','史料原文'],['modern','白話翻譯'],['both','文白對照']];
+ const modes=[['original','文言正文'],['modern','白話翻譯'],['both','文白對照']];
  const buttons=modes.map(([mode,label])=>{const b=document.createElement('button');b.type='button';b.dataset.mode=mode;b.textContent=label;controls.append(b);return b});
  header.append(controls,hint);
  const style=document.createElement('style');style.textContent=`
@@ -70,7 +71,7 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
    if(original)original.hidden=mode==='modern';if(panel)panel.hidden=mode==='original';
   }
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  hint.textContent=mode==='original'?'目前顯示史料原文。':'翻譯仍在逐篇編寫；尚未翻譯的小節會顯示提示。';
+  hint.textContent=mode==='original'?'目前顯示文言正文。':'翻譯仍在逐篇編寫；尚未翻譯的小節會顯示提示。';
  }
  buttons.forEach(b=>b.addEventListener('click',async()=>{
   mode=b.dataset.mode;
@@ -84,6 +85,24 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
   apply();
  }));
  apply();
+})();
+
+
+// Link existing editorial person indexes to article sections; never infer new historical claims.
+(function initRelatedPeople(){
+ if(!/\/articles\/[^/]+(?:\/|$)/.test(location.pathname))return;
+ const sections=Array.from(document.querySelectorAll('.reading-section'));
+ if(!sections.length)return;
+ fetch(base+'story-people.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(story=>{
+  for(const section of sections){
+   const title=section.querySelector('h2')?.textContent.trim(),names=story[title];
+   if(!Array.isArray(names)||!names.length)continue;
+   const details=document.createElement('details');details.className='article-people';
+   const summary=document.createElement('summary');summary.textContent='本節人物（'+new Set(names).size+'）';details.append(summary);
+   const list=document.createElement('p');for(const name of new Set(names)){const a=document.createElement('a');a.textContent=name;a.href=base+'people.html?name='+encodeURIComponent(name);list.append(a,document.createTextNode('　'));}
+   details.append(list);section.append(details);
+  }
+ }).catch(()=>{});
 })();
 
 const input=document.getElementById('site-search');if(!input)return;
