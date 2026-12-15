@@ -66,6 +66,7 @@ function render(){
     for(const value of [fmt(n),entry.era,entry.event,charCount(entry.event)]){
       const td=document.createElement('td');td.textContent=value;tr.appendChild(td);
     }
+    if(entry.event.trim()&&Object.hasOwn(published,String(n))){const a=document.createElement('a');a.href='./events.html#event-year-'+(n<0?'bce-'+(-n):'ce-'+n);a.textContent='史事索引';a.style.display='block';a.style.fontSize='.8em';tr.firstElementChild.appendChild(a);}
     fragment.appendChild(tr);
   }
   body.replaceChildren(fragment);
@@ -155,6 +156,7 @@ fetch('./timeline-data.json?v='+Date.now(),{cache:'no-store'})
     loaded=true;
     loadStatus.textContent='';
     render();
+    const requested=Number(new URLSearchParams(location.search).get('year'));if(Number.isSafeInteger(requested)&&Object.hasOwn(published,String(requested)))go(requested);
     if(!editor.hidden)document.getElementById('editYear').dispatchEvent(new Event('change'));
   })
   .catch(err=>{
