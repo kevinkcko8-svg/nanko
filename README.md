@@ -98,9 +98,13 @@ node scripts/check.mjs
 
 - `entries[紀事ID].sections[小節ID].comparisons`：對讀題組陣列，欄位為 question、accounts（至少兩個不同的本節史料 ID；每筆 sourceId、quote、可選 reading）、可選 note。quote 必須是對應史料原文的實際連續文字（忽略空白）。
 - `entries[紀事ID].commentary`：主編本人撰寫的 overview（時代概述）、selection（選材理由）、reflection（個人看法），可任填一至三項。未撰寫就省略整個欄位，不顯示空欄，也不由 AI 代署名。
-- 史料 ID 取自 site-data.json 對應小節的 sources[].id。範例參考共和行政題組。資料驗證通過才建置，連結會直達所引史料。作者工作台目前尚不支援編輯此獨立 JSON。
+- 史料 ID 取自 site-data.json 對應小節的 sources[].id。範例參考共和行政題組。資料驗證通過才建置，連結會直達所引史料。作者工作台可直接編輯此獨立 JSON。
 - 以 `node scripts/build.mjs && node scripts/check.mjs` 驗證後再發布。
 
 
 ## 史事索引
 `events.html` 在建置時由 `timeline-data.json` 自動生成每個有記事的年份，原文完整保留。`assets/event-data.json` 儲存人工選錄事件（id、year、title、states、summary、entryId、sectionId），與探歷史地圖共用，不用另維護兩份事件。日期與正文連結須人工核實，未標註國家的年表原文不自動歸國。新增選錄事件後執行 build/check；既有 ID 不任意更改。搜尋與篩選在瀏覽器執行，不需要 AI。
+
+
+### 作者工作台：評論與史料對讀
+解鎖後選擇「評論與史料對讀」，依已發布紀事填寫評論及各節對讀。選擇史料後可展開全文，節錄必須通過與建置器相同的驗證。先儲存本機草稿，再下載 `editorial-data.json` 並提交到倉庫根目錄。匯出會重新讀取公開資料，若同篇已被其他版本修改則停止，不擅自覆蓋。原正文、史料、年表及原有本機草稿不受影響；新增未發布的篇章須先發布正文。工作台沿用原本的瀏覽器門禁，並非伺服器身分驗證；草稿與評論均不應儲存秘密。

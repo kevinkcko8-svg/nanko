@@ -117,3 +117,12 @@ assert.ok(read('explore.html').includes('href="./events.html"'));
 assert.ok(read('timeline.html').includes('href="./events.html"'));
 const eventSyntax=spawnSync(process.execPath,['--check',path.join(root,'assets/events.js')],{encoding:'utf8'});assert.equal(eventSyntax.status,0,eventSyntax.stderr);
 console.log('PASS: '+curated.length+' curated event links and '+eventRows.length+' exact chronology entries.');
+
+for(const name of ['assets/author-editorial.mjs','assets/editorial-rules.mjs']){
+ const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});
+ assert.equal(p.status,0,p.stderr);
+}
+assert.ok(read('author-7c4f1e.html').includes('id="authorEditorialPanel" hidden'));
+assert.ok(read('author-7c4f1e.html').includes("import('./assets/author-editorial.mjs')"));
+assert.ok(read('scripts/package.mjs').includes("'editorial-data.json'"));
+console.log('PASS: author editorial workspace assets and shared validation.');
