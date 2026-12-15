@@ -91,3 +91,12 @@ node scripts/build.mjs
 node scripts/check.mjs
 ```
 補丁驗證正文與資料的雜湊，過期時拒絕寫入；寫入前備份。不改正文、史料、年表，不自動提交。暫存工作包、patch 和 .nanko-backup-* 請勿提交。題庫由人物、篇章與年表自動產生，不需要逐題新增。
+
+
+## 史料異說與主編評論
+正文中的「或曰」由建置程式自動擷取短句，列在每節末尾；這只是檢索入口，不代表程式已判定為異說。精確的史料對讀以及主編評論另存於 `editorial-data.json`，不必改動正文或 HTML。
+
+- `entries[紀事ID].sections[小節ID].comparisons`：對讀題組陣列，欄位為 question、accounts（至少兩個不同的本節史料 ID；每筆 sourceId、quote、可選 reading）、可選 note。quote 必須是對應史料原文的實際連續文字（忽略空白）。
+- `entries[紀事ID].commentary`：主編本人撰寫的 overview（時代概述）、selection（選材理由）、reflection（個人看法），可任填一至三項。未撰寫就省略整個欄位，不顯示空欄，也不由 AI 代署名。
+- 史料 ID 取自 site-data.json 對應小節的 sources[].id。範例參考共和行政題組。資料驗證通過才建置，連結會直達所引史料。作者工作台目前尚不支援編輯此獨立 JSON。
+- 以 `node scripts/build.mjs && node scripts/check.mjs` 驗證後再發布。

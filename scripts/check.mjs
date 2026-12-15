@@ -81,3 +81,25 @@ const shelfSyntax=spawnSync(process.execPath,['--check',path.join(root,'assets/r
 assert.equal(shelfSyntax.status,0,shelfSyntax.stderr);
 for(const file of files)assert.ok(read(file).includes('/assets/reading-shelf.js"'),file+' missing reading shelf script');
 console.log('PASS: reading shelf included in generated pages.');
+
+import {validateEditorial,markedPassages,renderCommentary} from './editorial.mjs';
+const editorial=validateEditorial(JSON.parse(read('editorial-data.json')),entries);
+let marked=0,comparisons=0;
+for(const e of entries){
+ const article=read('articles/'+e.id+'/index.html'),reference=read('sources/'+e.id+'/index.html');
+ for(const s of e.sections){
+  marked+=markedPassages(s.body).length;
+  comparisons+=(editorial.entries[e.id]?.sections?.[s.id]?.comparisons??[]).length;
+  for(const src of s.sources??[])assert.ok(reference.includes('id="src-'+src.id+'"'),'source anchor missing');
+ }
+ assert.equal(article.includes('id="editorial-commentary"'),Boolean(editorial.entries[e.id]?.commentary),'commentary presence');
+ assert.ok(!reference.includes('class="editorial-apparatus"'),'apparatus must not be on source pages');
+}
+const testEntry={id:'e',sections:[{id:'s',sources:[{id:'a',body:'甲。'},{id:'b',body:'乙。'}]}]};
+const fixture={version:1,entries:{e:{commentary:{overview:'<測試>'},sections:{s:{comparisons:[{question:'疑問',accounts:[{sourceId:'a',quote:'甲。'},{sourceId:'b',quote:'乙。'}]}]}}}}};
+assert.doesNotThrow(()=>validateEditorial(fixture,[testEntry]));
+const invalid=structuredClone(fixture);invalid.entries.e.sections.s.comparisons[0].accounts[0].quote='不存在';
+assert.throws(()=>validateEditorial(invalid,[testEntry]),/Unverified source quote/);
+assert.equal(markedPassages('甲。或曰乙。或曰丙。').length,2);
+assert.ok(renderCommentary(testEntry,fixture,s=>s.replaceAll('<','&lt;')).includes('&lt;測試>'));
+console.log('PASS: '+marked+' explicit 或曰 markers; '+comparisons+' source-verified comparison groups.');
