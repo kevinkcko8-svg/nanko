@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "snapshots": [
+    {
+      "id": "spring-autumn-early",
+      "title": "春秋初期列國示意",
+      "from": -722,
+      "to": -688,
+      "points": [
+        {
+          "state": "晉",
+          "x": 120,
+          "y": 63,
+          "description": "翼；今山西南部一帶",
+          "uncertain": false
+        },
+        {
+          "state": "曲沃",
+          "x": 190,
+          "y": 105,
+          "description": "曲沃邑；晉國旁支封邑，非獨立諸侯國",
+          "uncertain": false
+        },
+        {
+          "state": "周",
+          "x": 92,
+          "y": 185,
+          "description": "王畿／洛邑一帶",
+          "uncertain": false
+        },
+        {
+          "state": "鄭",
+          "x": 243,
+          "y": 205,
+          "description": "新鄭一帶",
+          "uncertain": false
+        },
+        {
+          "state": "衛",
+          "x": 307,
+          "y": 80,
+          "description": "朝歌一帶",
+          "uncertain": false
+        },
+        {
+          "state": "宋",
+          "x": 445,
+          "y": 218,
+          "description": "商丘一帶",
+          "uncertain": false
+        },
+        {
+          "state": "魯",
+          "x": 578,
+          "y": 140,
+          "description": "曲阜一帶",
+          "uncertain": false
+        },
+        {
+          "state": "齊",
+          "x": 666,
+          "y": 64,
+          "description": "臨淄一帶",
+          "uncertain": false
+        },
+        {
+          "state": "陳",
+          "x": 370,
+          "y": 305,
+          "description": "宛丘一帶",
+          "uncertain": false
+        },
+        {
+          "state": "蔡",
+          "x": 296,
+          "y": 375,
+          "description": "上蔡一帶",
+          "uncertain": false
+        },
+        {
+          "state": "楚",
+          "x": 95,
+          "y": 405,
+          "description": "江漢及其附近；楚都地望存疑",
+          "uncertain": true
+        },
+        {
+          "state": "隨",
+          "x": 235,
+          "y": 465,
+          "description": "漢東隨地一帶",
+          "uncertain": false
+        }
+      ],
+      "notes": "沿用本站既有春秋地望試錄；僅示意相對方位，並非實測坐標或國界。"
+    }
+  ]
+}
