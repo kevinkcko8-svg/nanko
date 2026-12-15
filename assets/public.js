@@ -60,7 +60,7 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
   if(section.querySelector('.modern-prose'))continue;
   const panel=document.createElement('div');panel.className='modern-prose';panel.hidden=true;
   const label=document.createElement('p');label.className='translation-label';label.textContent='白話翻譯';
-  const body=document.createElement('div');const value=translations?.[section.id.replace(/^sec-/, '')];
+  const body=document.createElement('div');const value=translations?.[section.id.replace(/^sec-/, '')]??translations?.[section.id];
   if(typeof value==='string'&&value.trim())body.textContent=value;
   else{body.textContent='本節尚未提供白話翻譯。';body.className='missing-translation'}
   panel.append(label,body);section.querySelector('.prose')?.after(panel);
@@ -75,7 +75,7 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
  buttons.forEach(b=>b.addEventListener('click',async()=>{
   mode=b.dataset.mode;
   if(mode!=='original'&&translations===null){
-   try{const response=await fetch(base+'assets/translations.json?v=20261212-zhou7');if(!response.ok)throw Error();
+   try{const response=await fetch(base+'assets/translations.json',{cache:'no-cache'});if(!response.ok)throw Error();
     const all=await response.json(),articleId=location.pathname.split('/')[location.pathname.split('/').indexOf('articles')+1];
     translations=(articleId&&all[articleId])||{};
    }catch{translations={}}
