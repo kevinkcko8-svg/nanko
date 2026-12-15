@@ -1,0 +1,170 @@
+[
+  {
+    "id": "zheng-strategy",
+    "topic": "鄭伯克段於鄢",
+    "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+    "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+    "claim": "鄭伯克段於鄢，足以看出鄭莊公是一位精明、善於等待時機的政治家。",
+    "context": "莊公即位後，武姜為共叔段請京。面對臣下反覆示警，莊公並未立即制止段擴張勢力，直到段與武姜謀襲鄭，才出手平定。",
+    "support": [
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "多行不義，必自斃，子姑待之。",
+        "reading": "面對祭仲的警告，莊公選擇等待；這可以理解為預期對手失去正當性。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "不義，不暱，厚將崩。",
+        "reading": "莊公把勢力擴張與人心支持區分開來，顯示敘事中對政治形勢的判斷。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "京叛大叔段",
+        "reading": "段失去京城支持，與莊公先前的預期相符；但結果符合預期不等於事先安排了一切。"
+      }
+    ],
+    "challenge": [
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "姜氏欲之，焉辟害？",
+        "reading": "也可能反映母子關係與孝道造成的限制，不一定全是精心布局。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "稱鄭伯，譏失教也：謂之鄭志。",
+        "reading": "《左傳》對莊公有道德批評；即使等待是有意為之，也未必是值得肯定的政治才能。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "8d58ff70-901b-4e85-ab62-c8135aa25419",
+        "quote": "武姜欲之，我弗敢奪也。",
+        "reading": "《史記》此段較簡略，沒有完整呈現《左傳》所載的多次等待與預判，不能視為另一份獨立證明。"
+      }
+    ],
+    "limits": "「精明」是評價而非單純史實。《左傳》的敘事與對話可能帶有後見之明；不能直接證實莊公從即位起便設計全局。",
+    "question": "如果早期制止共叔段能避免內亂，等待仍算是精明嗎？你會以勝利、國家代價，還是政治正當性評價莊公？"
+  },
+  {
+    "id": "zheng-succession",
+    "topic": "鄭伯克段於鄢",
+    "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+    "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+    "claim": "鄭伯克段於鄢反映春秋初期，實力逐漸可以挑戰嫡長繼承秩序。",
+    "context": "共叔段雖是少子，卻得到武姜支持與京城資源；可與同期晉國曲沃、翼的長期對立比較。",
+    "support": [
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "愛共叔段，欲立之。亟請於武公",
+        "reading": "武姜希望改立所愛之子，顯示家族內部對繼承安排並非沒有爭議。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "既而大叔命西鄙、北鄙貳於己。",
+        "reading": "段能使地方同時歸附自己，說明政治資源足以挑戰既有君位秩序。"
+      },
+      {
+        "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
+        "sectionId": "c8cc9134-d6d1-4d75-9ac8-4f294ddc3fe7",
+        "sourceId": "c3619d63-5160-43f2-a849-02f79d918148",
+        "quote": "曲沃邑大於翼。翼，晉君都邑也。",
+        "reading": "同期晉國的旁支封邑強於君都，提供另一個制度受到實力挑戰的案例。"
+      },
+      {
+        "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
+        "sectionId": "c8cc9134-d6d1-4d75-9ac8-4f294ddc3fe7",
+        "sourceId": "c3619d63-5160-43f2-a849-02f79d918148",
+        "quote": "釐王命曲沃武公為晉君，列為諸侯",
+        "reading": "曲沃最終獲王室承認，顯示既成政治現實有時能改變正式名分。"
+      }
+    ],
+    "challenge": [
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "8d58ff70-901b-4e85-ab62-c8135aa25419",
+        "quote": "夫人請公，欲立段為太子，公弗聽。",
+        "reading": "武公拒絕改立，原有繼承秩序仍具有實際約束力。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "段不弟，故不言弟；如二君，故曰克",
+        "reading": "《左傳》仍以君臣、兄弟名分評價事件，說明禮制規範並未消失。"
+      },
+      {
+        "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
+        "sectionId": "c8cc9134-d6d1-4d75-9ac8-4f294ddc3fe7",
+        "sourceId": "c3619d63-5160-43f2-a849-02f79d918148",
+        "quote": "晉人共立昭侯子平為君，是為孝侯。",
+        "reading": "晉人曾擁立原君之子，並非所有人都支持強勢旁支。"
+      }
+    ],
+    "limits": "少子挑戰君位不等於全社會已不重視嫡長繼承；「越來越」是跨時期比較命題，需要更多此前與此後的案例。鄭、晉兩例只能提示規範與實力之間的張力。",
+    "question": "你會把這種現象解釋為禮制衰落，還是禮制仍受尊重、卻缺乏足夠的執行力量？"
+  },
+  {
+    "id": "zheng-popularity",
+    "topic": "鄭伯克段於鄢",
+    "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+    "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+    "claim": "共叔段並非只依靠武姜的寵愛，也可能曾獲得一定的國人支持。",
+    "context": "《左傳》記載共叔段的勢力擴張與京人背離；《鄭風》及毛詩注則提供不同性質的材料。",
+    "support": [
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "1d7a0ce5-28e1-4160-94f4-3436c6bc809c",
+        "quote": "國人說而歸之。",
+        "reading": "毛詩注明確將詩與段得人心相聯繫，但這是後世解詩傳統。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "8d8d3dae-dba8-4645-8881-10af73ef84e7",
+        "quote": "豈無居人，不如叔也。洵美且仁。",
+        "reading": "詩句對「叔」有正面評價；若接受毛詩的歷史指涉，可作為人氣的間接材料。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "可矣，厚將得眾。",
+        "reading": "子封擔憂段勢力增長後可能得到更多支持，但這是擔憂而非實際人數統計。"
+      }
+    ],
+    "challenge": [
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "795ddcee-91ee-4ec0-abec-069a4830b85e",
+        "quote": "京叛大叔段",
+        "reading": "京人最終背離段，顯示支持未必穩固，也不能把早期與末期混為一談。"
+      },
+      {
+        "entryId": "6ca3a808-ca09-46ab-97ef-459f361fb1f6",
+        "sectionId": "01f267ef-062d-42b5-b641-28b8f2fbfc1d",
+        "sourceId": "8d8d3dae-dba8-4645-8881-10af73ef84e7",
+        "quote": "叔于田，巷無居人。",
+        "reading": "詩本身沒有明言所歌詠者就是共叔段，也未提供可量化的政治支持。"
+      }
+    ],
+    "limits": "詩歌、毛詩注與敘事史料性質不同。毛詩注對詩的解釋不能當成與詩本身獨立、同時代的兩份證據；國人也不等同全體人口。",
+    "question": "若不採用毛詩的解釋，僅依《左傳》與《史記》，你還能提出多強的支持度論證？"
+  }
+]

@@ -90,7 +90,7 @@ node scripts/nanko-maintain.mjs apply --patch patch.json --write
 node scripts/build.mjs
 node scripts/check.mjs
 ```
-補丁驗證正文與資料的雜湊，過期時拒絕寫入；寫入前備份。不改正文、史料、年表，不自動提交。暫存工作包、patch 和 .nanko-backup-* 請勿提交。題庫由人物、篇章與年表自動產生，不需要逐題新增。
+補丁驗證正文與資料的雜湊，過期時拒絕寫入；寫入前備份。不改正文、史料、年表，不自動提交。暫存工作包、patch 和 .nanko-backup-* 請勿提交。歷史辯論另存於 `assets/history-debates.json`，每則含史事、命題、背景、支持與反面證據、限制及討論問題；每筆證據以紀事／小節／史料 ID 與逐字引文定位。介面不設答對率、不傳送讀者觀點；新增命題須先核對原文，build/check 驗證引文及連結。
 
 
 ## 史料異說與主編評論
