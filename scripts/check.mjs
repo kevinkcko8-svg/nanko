@@ -76,3 +76,8 @@ const quiz=quizPool(JSON.parse(read('site-data.json')),JSON.parse(read('people-d
 for(const mode of ['person','chapter','year'])assert.ok(quiz.some(q=>q.mode===mode),'quiz mode empty: '+mode);
 for(const q of quiz){assert.ok(!q.alternatives.includes(q.answer));assert.ok(new Set(q.alternatives).size>=3);assert.ok(q.href.startsWith('./'));}
 console.log('PASS: maintenance audit and '+quiz.length+' data-driven quiz candidates.');
+
+const shelfSyntax=spawnSync(process.execPath,['--check',path.join(root,'assets/reading-shelf.js')],{encoding:'utf8'});
+assert.equal(shelfSyntax.status,0,shelfSyntax.stderr);
+for(const file of files)assert.ok(read(file).includes('/assets/reading-shelf.js"'),file+' missing reading shelf script');
+console.log('PASS: reading shelf included in generated pages.');
