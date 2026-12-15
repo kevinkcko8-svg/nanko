@@ -141,3 +141,16 @@ for(const p of relationshipPeople){const groups=neighbors(relationships,p.name);
 const badRelations=structuredClone(relationshipData);if(badRelations.relations.length){badRelations.relations[0].a='未建檔測試人物';assert.throws(()=>validateRelations(badRelations,relationshipPeople,entries),/Invalid relationship/);}
 for(const name of ['assets/relationships.mjs','assets/people.js']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
 console.log('PASS: '+relationships.length+' shared relationship records, '+relationshipPeople.length+' person graph layouts.');
+
+import {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows} from '../assets/succession.mjs';
+const successionFixture=validateSuccession(JSON.parse(read('assets/succession-data.json')),relationshipPeople);
+const wei=successionFixture.states.find(s=>s.state==='衛'),zheng=successionFixture.states.find(s=>s.state==='鄭');
+assert.ok(atYear(wei,-688).some(t=>reignLabel(t,-688)==='惠公十三年（復位）'));
+assert.ok(atYear(zheng,-697).some(t=>reignLabel(t,-697)==='昭公（復位）'));
+assert.ok(successionRows(zheng).some(r=>r.returned&&r.term.person==='鄭昭公'));
+const sampleYears=chartWindow(successionFixture,-707);assert.equal(sampleYears.length,35);
+for(const s of successionFixture.states){const l=chartLanes(s.terms,sampleYears);for(const r of l.rows)assert.ok(r.first>=0&&r.last>=r.first&&r.lane<l.lanes);}
+const future=structuredClone(successionFixture);future.states.push({state:'測試',terms:[{label:'測試君',person:relationshipPeople[0].name,from:-2,to:2,eraStart:-2,overrides:{}}]});validateSuccession(future,relationshipPeople);
+const yearsAcross=chartWindow(future,1);assert.ok(!yearsAcross.includes(0)&&yearsAcross.includes(1));assert.equal(reignLabel(future.states.at(-1).terms[0],1),'測試君三年');
+const badSuccession=structuredClone(successionFixture);badSuccession.states[0].terms[0].from=0;assert.throws(()=>validateSuccession(badSuccession,relationshipPeople),/Invalid succession term/);
+console.log('PASS: '+successionFixture.states.length+' succession states, '+successionFixture.states.reduce((n,s)=>n+s.terms.length,0)+' ruler intervals, dynamic chart and regnal exceptions.');
