@@ -59,7 +59,8 @@ const succession=validateSuccession(successionData,profiles),maps=validateMaps(m
 const states=succession.states.map(s=>s.state),byState=new Map(succession.states.map(s=>[s.state,s]));
 const activeTerms=(state,y)=>byState.has(state)?atYear(byState.get(state),y):[];
 const countryPicker=$('stateSelect');const previousState=countryPicker.value;countryPicker.replaceChildren();for(const state of states){const option=el('option',state);option.value=state;countryPicker.append(option);}if(states.includes(previousState))countryPicker.value=previousState;
-for(const p of profiles)if(!people.some(q=>q.name===p.name))people.push({...p,section:p.sections?.[0]??''});
+const legacyPeople=new Map(people.map(p=>[p.name,p]));
+people.splice(0,people.length,...profiles.map(p=>{const old=legacyPeople.get(p.name);return {...p,section:p.sections?.includes(old?.section)?old.section:p.sections?.[0]??''};}));
 const years=Object.keys(timeline.entries).map(Number).filter(n=>Number.isInteger(n)&&n!==0).sort((a,b)=>a-b);
 if(!years.length)throw Error('年表尚無資料');
 const sections=site.dynasties.flatMap(d=>d.chronicles.flatMap(c=>c.entries.flatMap(e=>e.sections.map(s=>({...s,entry:e.id,entryTitle:e.title})))));
