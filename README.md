@@ -70,3 +70,24 @@ python -m http.server 8765
 6. 以 Search Console 回報為準追蹤「已發現／已檢索／已建立索引」狀態；檢索可能需數天至數週，提交不保證收錄或排名。
 
 `robots.txt` 必須放在網域根目錄；放在 `/nanko/robots.txt` 並不能控制這個專案的檢索。網域根目錄目前回傳 404，本身不等於禁止檢索。本專案以 Search Console 提交 sitemap，無須為此遷移網站或購買網域。
+
+
+## 低額度維護流程（Node.js 22，不需額外 API）
+在本機專案根目錄執行：
+```sh
+node scripts/nanko-maintain.mjs audit
+node scripts/nanko-maintain.mjs pack --section "齊襄公" --out work-packet.json
+node scripts/nanko-maintain.mjs pack --base HEAD~1 --limit 6 --out latest-packet.json
+node scripts/nanko-maintain.mjs pack --missing --out missing-packet.json
+```
+- `audit` 統計並檢查年表、譯文、人物索引；兼容既有譯文的 sec- 前綴。
+- `pack` 只取需要處理的小節，附正文、史料標題、既有人物候選、已有譯文及補丁模板。必要時加 `--full-sources`。預設比較工作目錄和 HEAD，發布後可指定上一個正文版本的 SHA；以 ID 定位最可靠。
+- 將工作包交給 AI 整理，人工確認史實、譯文、證據後，把回傳的 patch 物件（不是整個工作包）另存 patch.json。
+- 先預覽，確認無誤才寫入；已有譯文若需改寫，另外指定 --replace-translation。
+```sh
+node scripts/nanko-maintain.mjs apply --patch patch.json
+node scripts/nanko-maintain.mjs apply --patch patch.json --write
+node scripts/build.mjs
+node scripts/check.mjs
+```
+補丁驗證正文與資料的雜湊，過期時拒絕寫入；寫入前備份。不改正文、史料、年表，不自動提交。暫存工作包、patch 和 .nanko-backup-* 請勿提交。題庫由人物、篇章與年表自動產生，不需要逐題新增。
