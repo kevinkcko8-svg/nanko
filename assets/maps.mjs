@@ -11,3 +11,12 @@ export function validateMaps(data){
  return data;
 }
 export const snapshotAt=(data,y)=>data.snapshots.find(s=>s.from<=y&&s.to>=y)||null;
+
+// Explore starts where the earliest illustrated period starts, but keeps later yearbook entries.
+// If no map has usable years yet, leave the yearbook navigation available.
+export function explorationYears(timeline,data){
+ const all=Object.keys(timeline.entries).map(Number).filter(y=>Number.isSafeInteger(y)&&y!==0).sort((a,b)=>a-b);
+ const first=data.snapshots[0]?.from;
+ const available=first===undefined?all:all.filter(y=>y>=first);
+ return available.length?available:all;
+}

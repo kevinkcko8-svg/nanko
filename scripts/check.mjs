@@ -168,3 +168,10 @@ assert.throws(()=>applyBundle(catalog,{version:1,changes:{'../../bad':{base:0,va
 for(const name of ['assets/author-catalog.mjs','assets/catalog-core.mjs','assets/maps.mjs','scripts/nanko-publish.mjs']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
 assert.ok(read('author-7c4f1e.html').includes('openCatalogEditor'));
 console.log('PASS: dated map snapshots, complete catalog cross-validation, publication conflicts and file allowlist.');
+
+import {explorationYears} from '../assets/maps.mjs';
+const exploreFixture={entries:{'-841':{},'-723':{},'-722':{},'-688':{},'-686':{}}};
+assert.deepEqual(explorationYears(exploreFixture,mapFixture),[-722,-688,-686]);
+assert.deepEqual(explorationYears(exploreFixture,{version:1,snapshots:[]}),[-841,-723,-722,-688,-686]);
+assert.equal(Object.hasOwn(exploreFixture.entries,'-841'),true);
+console.log('PASS: explore controls start at earliest map period, full chronology preserved.');
