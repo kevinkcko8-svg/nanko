@@ -63,7 +63,7 @@
           </table>
         </div>
       </section>
-      <p style="font-size:13px;color:#667268">儲存後會保留在此瀏覽器的草稿中；下載 JSON 並替換 GitHub 倉庫根目錄的 timeline-data.json 後，訪客才會看見修改。</p>
+      <p style="font-size:13px;color:#667268">儲存後會保留在此瀏覽器的草稿中；匯出時會略過紀年與事件皆空白的年份；下載 JSON 並替換 GitHub 倉庫根目錄的 timeline-data.json 後，訪客才會看見修改。</p>
     </section>
         <header class="topbar">
       <div class="topbar-inner">
@@ -120,6 +120,6 @@
     if(sessionStorage.getItem(SESSION)==='1')openWorkspace();
   })();
   </script>
-  <script defer src="./assets/author-timeline-editor.js?v=4"></script>
+  <script type="module" src="./assets/author-timeline-editor.js?v=5"></script>
 </body>
 </html>

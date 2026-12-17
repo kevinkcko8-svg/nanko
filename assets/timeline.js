@@ -1,17 +1,14 @@
+import {TIMELINE_FIRST as FIRST, cleanTimelineEntries, chronologyYears, timelinePages} from './timeline-core.mjs';
 (()=>{
 'use strict';
-const FIRST=-841, LAST=new Date().getFullYear(), KEY='nanke-timeline-draft-v1';
+const LAST=new Date().getFullYear(), KEY='nanke-timeline-draft-v1';
 const body=document.getElementById('timelineBody');
-// Always begin with the full published chronology, regardless of browser form restoration.
-document.getElementById('pageSize').value='published';
-const sizeInput=document.getElementById('pageSize');
+const pageSelect=document.getElementById('pageSelect');
 const yearInput=document.getElementById('yearInput');
 const rangeText=document.getElementById('rangeText');
 const pageLabel=document.getElementById('pageLabel');
 const editor=document.getElementById('timelineEditor');
 const loadStatus=document.getElementById('timelineLoadStatus');
-const years=[];
-for(let n=FIRST;n<=LAST;n++)if(n!==0)years.push(n);
 const fmt=n=>n<0?'前'+(-n)+'年':n+'年';
 const inputFmt=n=>n<0?'前'+(-n):String(n);
 const charCount=s=>[...String(s||'').replace(/\s/g,'')].length;
@@ -31,7 +28,7 @@ function parse(value){
   else n=Number(s.replace(/^(西元|公元)/,'').replace(/年$/,''));
   return Number.isInteger(n)&&n!==0&&n>=FIRST&&n<=LAST?n:null;
 }
-let published={},draft={},page=0,loaded=false;
+let published={},draft={},page=0,pages=[];
 try {
   draft=JSON.parse(localStorage.getItem(KEY)||'{}');
   if(!draft||typeof draft!=='object'||Array.isArray(draft))draft={};
@@ -44,20 +41,17 @@ const getEdit=n=>{
   const key=String(n),entry=Object.prototype.hasOwnProperty.call(draft,key)?draft[key]:published[key]||{};
   return {era:typeof entry.era==='string'?entry.era:preset(n),event:typeof entry.event==='string'?entry.event:''};
 };
-function publishedYears(){
-  const keys=Object.keys(published).map(Number).filter(n=>Number.isInteger(n)&&n>=FIRST&&n<=LAST&&n!==0);
-  if(!keys.length)return [];
-  const end=Math.max(...keys);
-  return years.filter(n=>n<=end);
-}
 function render(){
-  const publishedMode=sizeInput.value==='published';
-  const list=publishedMode?publishedYears():years;
-  const count=publishedMode?list.length:Number(sizeInput.value);
-  const totalPages=publishedMode?1:Math.ceil(list.length/count);
+  const totalPages=pages.length;
+  if(!totalPages){
+    body.replaceChildren();rangeText.textContent='尚未編錄年份';pageLabel.textContent='';
+    document.getElementById('latestPublishedYear').textContent='尚無已編錄年份';
+    document.getElementById('timelineWordStats').textContent='已編錄 0 年事件 · 事件總字數 0 字';
+    return;
+  }
   page=Math.max(0,Math.min(page,totalPages-1));
-  const part=publishedMode?list:list.slice(page*count,(page+1)*count);
-  if(!part.length)return; // Leave the HTML fallback visible if the JSON is unavailable.
+  const part=pages[page];
+  pageSelect.value=String(page);
   const fragment=document.createDocumentFragment();
   for(const n of part){
     const tr=document.createElement('tr');
@@ -71,35 +65,37 @@ function render(){
   }
   body.replaceChildren(fragment);
   rangeText.textContent=fmt(part[0])+' — '+fmt(part[part.length-1])+'（'+part.length+' 年）';
-  pageLabel.textContent=publishedMode?'已顯示所有已編錄年份':('第 '+(page+1)+' / '+totalPages+' 頁');
-  document.getElementById('prevPage').disabled=publishedMode||page===0;
-  document.getElementById('nextPage').disabled=publishedMode||(page+1)>=totalPages;
+  pageLabel.textContent='第 '+(page+1)+' / '+totalPages+' 頁';
+  for(const id of ['prevPage','prevPageTop'])document.getElementById(id).disabled=page===0;
+  for(const id of ['nextPage','nextPageTop'])document.getElementById(id).disabled=(page+1)>=totalPages;
   const all=Object.values(published);
   const words=all.reduce((sum,e)=>sum+charCount(e&&e.event),0);
   const written=all.filter(e=>e&&typeof e.event==='string'&&e.event.trim()).length;
   document.getElementById('timelineWordStats').textContent='已編錄 '+written+' 年事件 · 事件總字數 '+words.toLocaleString('zh-TW')+' 字（不含空白及換行；僅計已發布資料）';
-  const latest=list[list.length-1];
+  const latest=pages.at(-1).at(-1);
   const latestInfo=document.getElementById('latestPublishedYear');
   if(latestInfo)latestInfo.textContent='最新編錄年份：'+fmt(latest);
 }
 function go(n){
   if(n===null)return;
-  if(sizeInput.value==='published'&&!publishedYears().includes(n))sizeInput.value='50';
-  if(sizeInput.value!=='published')page=Math.floor(years.indexOf(n)/Number(sizeInput.value));
+  const targetPage=pages.findIndex(part=>part.includes(n));
+  if(targetPage===-1){alert('此年份尚未編錄於公開年表。');return}
+  page=targetPage;
   yearInput.value=inputFmt(n);
   render();
   const target=document.getElementById(rowId(n));
   if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
 }
-document.getElementById('prevPage').addEventListener('click',()=>{if(page>0){page--;render()}});
-document.getElementById('nextPage').addEventListener('click',()=>{if((page+1)*Number(sizeInput.value)<years.length){page++;render()}});
-sizeInput.addEventListener('change',()=>{
-  const current=Number(body.firstElementChild?.dataset.year);
-  page=0;
-  if(sizeInput.value!=='published'&&Number.isInteger(current)&&years.includes(current))
-    page=Math.floor(years.indexOf(current)/Number(sizeInput.value));
-  render();
-});
+function changePage(next,scroll=false){
+  if(next<0||next>=pages.length)return;
+  page=next;render();
+  if(scroll)document.getElementById('timelineControls').scrollIntoView({behavior:'smooth',block:'start'});
+}
+for(const suffix of ['', 'Top']){
+  document.getElementById('prevPage'+suffix).addEventListener('click',()=>changePage(page-1,!suffix));
+  document.getElementById('nextPage'+suffix).addEventListener('click',()=>changePage(page+1,!suffix));
+}
+pageSelect.addEventListener('change',()=>changePage(Number(pageSelect.value)));
 document.getElementById('jumpBtn').addEventListener('click',()=>{
   const n=parse(yearInput.value);
   if(n===null){alert('請輸入介於西元前841年至今年的有效年份（沒有西元0年）。');return}
@@ -107,7 +103,7 @@ document.getElementById('jumpBtn').addEventListener('click',()=>{
 });
 yearInput.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('jumpBtn').click()});
 document.getElementById('latestBtn').addEventListener('click',()=>{
-  const list=publishedYears();if(list.length)go(list[list.length-1]);
+  if(pages.length)go(pages.at(-1).at(-1));
 });
 if(sessionStorage.getItem('nanke-author-unlocked-v2')==='1'){
   editor.hidden=false;
@@ -133,7 +129,7 @@ if(sessionStorage.getItem('nanke-author-unlocked-v2')==='1'){
     status.textContent=fmt(n)+'已儲存至本機草稿（尚未公開）';
   });
   document.getElementById('downloadData').addEventListener('click',()=>{
-    const entries={...published,...draft};
+    const entries=cleanTimelineEntries({...published,...draft});
     const blob=new Blob([JSON.stringify({version:1,entries},null,2)+'\n'],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='timeline-data.json';a.click();
@@ -152,15 +148,22 @@ fetch('./timeline-data.json?v='+Date.now(),{cache:'no-store'})
   .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
   .then(data=>{
     if(!data||!data.entries||typeof data.entries!=='object')throw Error('年表 JSON 格式錯誤');
-    published=data.entries;
-    loaded=true;
+    published=cleanTimelineEntries(data.entries);
+    pages=timelinePages(chronologyYears(published,LAST));
+    pageSelect.replaceChildren(...pages.map((part,i)=>{
+      const option=document.createElement('option');option.value=String(i);
+      option.textContent=fmt(part[0])+' — '+fmt(part.at(-1));
+      return option;
+    }));
+    pageSelect.disabled=!pages.length;
+    document.getElementById('latestBtn').disabled=!pages.length;
     loadStatus.textContent='';
     render();
-    const requested=Number(new URLSearchParams(location.search).get('year'));if(Number.isSafeInteger(requested)&&Object.hasOwn(published,String(requested)))go(requested);
+    const requested=Number(new URLSearchParams(location.search).get('year'));if(Number.isSafeInteger(requested)&&pages.some(part=>part.includes(requested)))go(requested);
     if(!editor.hidden)document.getElementById('editYear').dispatchEvent(new Event('change'));
   })
   .catch(err=>{
     console.error('公開年表資料載入失敗',err);
-    loadStatus.textContent='最新年表資料載入失敗；下方保留部署時的已編錄內容，請稍後重新整理。';
+    loadStatus.textContent='最新年表資料載入失敗；下方保留部署時的首 50 年內容，請稍後重新整理。';
   });
 })();

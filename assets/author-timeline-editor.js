@@ -1,3 +1,4 @@
+import {cleanTimelineEntries} from './timeline-core.mjs';
 (()=>{'use strict';
 const KEY='nanke-timeline-draft-v1',FIRST=-841,yearEl=document.getElementById('timelineEditYear'),eraEl=document.getElementById('timelineEditEra'),eventEl=document.getElementById('timelineEditEvent'),status=document.getElementById('timelineEditStatus');
 const parse=s=>{s=String(s).trim().replace(/\s/g,'');let n;if(/^(前|西元前|公元前|BC|BCE)/i.test(s)){n=-Number(s.replace(/^(西元前|公元前|前|BC|BCE)/i,'').replace(/年$/,''))}else{n=Number(s.replace(/^(西元|公元)/,'').replace(/年$/,''))}return Number.isInteger(n)&&n!==0&&n>=FIRST&&n<=new Date().getFullYear()?n:null};
@@ -43,6 +44,6 @@ if(jumpForm&&jumpYear)jumpForm.addEventListener('submit',e=>{
 });
 document.getElementById('timelinePrevYear').addEventListener('click',()=>{if(!save())return;if(current<=FIRST){status.textContent='已到年表起始年（前841年）';return}yearEl.value=fmt(adjacent(current,-1));load();eventEl.focus()});
 document.getElementById('timelineNextYear').addEventListener('click',()=>{if(!save())return;const n=current===-1?1:current+1;if(n>new Date().getFullYear()){status.textContent='已到今年';return}yearEl.value=fmt(n);load();eventEl.focus()});
-document.getElementById('timelineDownload').addEventListener('click',()=>{const all={...published,...draft};const blob=new Blob([JSON.stringify({version:1,entries:all},null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='timeline-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='JSON 已下載；請上傳至 GitHub 才會更新公開網站。'});
+document.getElementById('timelineDownload').addEventListener('click',()=>{const all=cleanTimelineEntries({...published,...draft});const blob=new Blob([JSON.stringify({version:1,entries:all},null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='timeline-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='JSON 已下載；請上傳至 GitHub 才會更新公開網站。'});
 fetch('./timeline-data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{published=data.entries||{};load()}).catch(()=>{load();status.textContent+='（暫時無法載入公開資料）'});
 })();

@@ -42,6 +42,18 @@ assert.match(read('timeline.html'),/id="timelineBody"/,'timeline table missing')
 const timelineData=JSON.parse(read('timeline-data.json'));
 assert.ok(timelineData.entries && timelineData.entries['-841'] && timelineData.entries['-827'],'timeline entries missing');
 assert.ok(Object.keys(timelineData.entries).length >= 73,'published timeline appears incomplete');
+import {cleanTimelineEntries, chronologyYears, timelinePages, TIMELINE_PAGE_SIZE} from '../assets/timeline-core.mjs';
+const cleanedTimeline=cleanTimelineEntries(timelineData.entries);
+assert.deepEqual(cleanedTimeline,timelineData.entries,'empty saved years must be omitted');
+const testTimeline={'-841':{era:'共和元年',event:''},'-790':{era:'',event:'有效記事'},'-65':{era:'  ',event:'\n'}};
+assert.deepEqual(Object.keys(cleanTimelineEntries(testTimeline)),['-841','-790']);
+const testTimelinePages=timelinePages(chronologyYears(testTimeline));
+assert.deepEqual(testTimelinePages.map(p=>[p[0],p.at(-1),p.length]),[[-841,-792,50],[-791,-790,2]]);
+assert.ok(!chronologyYears({'1':{era:'元年',event:''}}).includes(0),'year 0 must never be generated');
+const publishedTimelinePages=timelinePages(chronologyYears(cleanedTimeline));
+assert.ok(publishedTimelinePages.every(p=>p.length<=TIMELINE_PAGE_SIZE));
+assert.equal((read('timeline.html').match(/<tr id="timeline-/g)||[]).length,TIMELINE_PAGE_SIZE,'static timeline fallback must contain 50 years');
+
 assert.match(read('editor.html'),/noindex,nofollow/);
 assert.ok(read('index.html').includes('href="./explore.html"'),'explorer missing from homepage');
 assert.ok(read('sitemap.xml').includes('https://kevinkcko8-svg.github.io/nanko/explore.html'),'explorer missing from sitemap');
