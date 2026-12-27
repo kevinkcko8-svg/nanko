@@ -83,6 +83,7 @@ node scripts/nanko-maintain.mjs pack --missing --out missing-packet.json
 - `audit` 統計並檢查年表、譯文、人物索引；兼容既有譯文的 sec- 前綴。
 - `pack` 只取需要處理的小節，附正文、史料標題、既有人物候選、已有譯文及補丁模板。必要時加 `--full-sources`。預設比較工作目錄和 HEAD，發布後可指定上一個正文版本的 SHA；以 ID 定位最可靠。
 - 將工作包交給 AI 整理，人工確認史實、譯文、證據後，把回傳的 patch 物件（不是整個工作包）另存 patch.json。
+- 人物資料庫可收錄全部已核實的相關人物；正文下方只顯示精選的「本節重要人物」。補丁中 `names` 為精選索引（同時連結人物頁）；`relatedNames` 為只連結人物頁、不顯示於正文下方的其他人物。新人物可透過任一欄位與相關小節連結。
 - 先預覽，確認無誤才寫入；已有譯文若需改寫，另外指定 --replace-translation。
 ```sh
 node scripts/nanko-maintain.mjs apply --patch patch.json

@@ -38,7 +38,7 @@ function pack(d){
  else if(flag('--missing'))chosen=all.filter(r=>!text(d.translations[r.entry]?.[r.section]??d.translations[r.entry]?.['sec-'+r.section])||!d.story[r.title]?.length);
  else{const base=opt('--base','HEAD');const p=spawnSync('git',['show',base+':site-data.json'],{cwd:root,encoding:'utf8',maxBuffer:32*1024*1024});if(p.status!==0)throw Error('無法讀取基準版本：'+base);const prev=new Map(rows(JSON.parse(p.stdout)).map(r=>[r.key,sha(r)]));chosen=all.filter(r=>prev.get(r.key)!==sha(r));}
  const selected=chosen.slice(0,limit);
- return {instructions:'只處理本工作包；保留正文、異說及引用。譯文與人物新增需人工核實。僅回傳 patch 格式，勿重寫全站。',total:chosen.length,omitted:chosen.length-selected.length,sections:selected.map(r=>({key:r.key,title:r.title,entryTitle:r.entryTitle,body:r.body,sources:r.sources.map(s=>({number:s.number,title:s.title,...(flag('--full-sources')?{body:s.body}: {})})),currentTranslation:d.translations[r.entry]?.[r.section]??d.translations[r.entry]?.['sec-'+r.section]??null,knownPeople:d.story[r.title]??[],candidatePeople:d.people.filter(p=>[p.name,...(p.aliases??[])].some(n=>text(n)&&[...n].length>=2&&r.body.includes(n))).slice(0,30).map(p=>({name:p.name,state:p.state,bio:p.bio}))})),patch:{version:1,expected:{translations:sha(d.translations),people:sha(d.people),story:sha(d.story)},sections:selected.map(r=>({key:r.key,hash:sha(r),translation:null,names:[],evidence:''})),newPeople:[]}};
+ return {instructions:'只處理本工作包；保留正文、異說及引用。譯文與人物新增需人工核實。names 只選重要人物，其他人物用 relatedNames 連結資料庫，不在正文下方顯示。僅回傳 patch 格式，勿重寫全站。',total:chosen.length,omitted:chosen.length-selected.length,sections:selected.map(r=>({key:r.key,title:r.title,entryTitle:r.entryTitle,body:r.body,sources:r.sources.map(s=>({number:s.number,title:s.title,...(flag('--full-sources')?{body:s.body}: {})})),currentTranslation:d.translations[r.entry]?.[r.section]??d.translations[r.entry]?.['sec-'+r.section]??null,knownPeople:d.story[r.title]??[],knownRelatedPeople:d.people.filter(p=>p.sections?.includes(r.title)).map(p=>p.name),candidatePeople:d.people.filter(p=>[p.name,...(p.aliases??[])].some(n=>text(n)&&[...n].length>=2&&r.body.includes(n))).slice(0,30).map(p=>({name:p.name,state:p.state,bio:p.bio}))})),patch:{version:1,expected:{translations:sha(d.translations),people:sha(d.people),story:sha(d.story)},sections:selected.map(r=>({key:r.key,hash:sha(r),translation:null,names:[],relatedNames:[],evidence:''})),newPeople:[]}};
 }
 function apply(d){
  const patchPath=opt('--patch');if(!patchPath)throw Error('請指定 --patch');
@@ -50,10 +50,19 @@ function apply(d){
  for(const x of p.newPeople){if(!['name','state','era','role','active','bio'].every(k=>text(x[k]))||!Array.isArray(x.aliases)||x.aliases.some(a=>!text(a))||known.has(x.name))throw Error('無效或重複人物：'+x.name);const q={name:x.name,state:x.state,era:x.era,role:x.role,active:x.active,bio:x.bio,aliases:x.aliases,sections:[]};known.set(q.name,q);next.people.push(q);added.add(q.name);}
  const seen=new Set();
  for(const s of p.sections){const r=by.get(s.key);if(!r||sha(r)!==s.hash||seen.has(s.key))throw Error('正文已改動、ID 不存在或補丁重複：'+s.key);seen.add(s.key);
-  if(!Array.isArray(s.names)||!(s.translation===null||text(s.translation)))throw Error('補丁欄位錯誤：'+r.title);
-  if(s.translation!==null||s.names.length){if(!text(s.evidence))throw Error('請填寫人工審閱依據：'+r.title);}
+  const relatedNames=s.relatedNames===undefined?[]:s.relatedNames;
+  if(!Array.isArray(s.names)||!Array.isArray(relatedNames)||!(s.translation===null||text(s.translation)))throw Error('補丁欄位錯誤：'+r.title);
+  if(s.translation!==null||s.names.length||relatedNames.length){if(!text(s.evidence))throw Error('請填寫人工審閱依據：'+r.title);}
   if(s.translation!==null){const t=next.translations[r.entry]??={};const old=t[r.section]??t['sec-'+r.section];if(old!==undefined&&!flag('--replace-translation'))throw Error('已有譯文；如確定更新，指定 --replace-translation：'+r.title);t[r.section]=s.translation;delete t['sec-'+r.section];changes.push('譯文：'+r.title);}
-  if(s.names.length){if([...by.values()].filter(x=>x.title===r.title).length!==1)throw Error('重複小節標題：'+r.title);const names=next.story[r.title]??=[];for(const n of new Set(s.names)){const q=known.get(n);if(!q)throw Error('未建檔人物：'+n);linked.add(n);if(!names.includes(n)){names.push(n);changes.push(r.title+' → '+n);}q.sections??=[];if(!q.sections.includes(r.title))q.sections.push(r.title);}}
+  if(s.names.length||relatedNames.length){
+   if([...by.values()].filter(x=>x.title===r.title).length!==1)throw Error('重複小節標題：'+r.title);
+   const featured=new Set(s.names);
+   for(const n of new Set([...s.names,...relatedNames])){
+    const q=known.get(n);if(!q)throw Error('未建檔人物：'+n);linked.add(n);
+    if(featured.has(n)){const names=next.story[r.title]??=[];if(!names.includes(n)){names.push(n);changes.push(r.title+' → '+n);}}
+    q.sections??=[];if(!q.sections.includes(r.title)){q.sections.push(r.title);changes.push('人物頁：'+n+' → '+r.title);}
+   }
+  }
  }
  for(const n of added)if(!linked.has(n))throw Error('新增人物未與已審閱正文連結：'+n);
  const before=new Set(audit(d).errors),after=audit(next).errors.filter(e=>!before.has(e));if(after.length)throw Error(after.join('\n'));

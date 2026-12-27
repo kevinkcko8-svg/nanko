@@ -3,7 +3,7 @@
 - 朝代 → 紀 → 紀事 → 小紀事；以既有 ID 為穩定鍵。人物同名、紀年異說、地望不明者須人工核實。
 - 先讀本檔，優先使用 scripts/nanko-maintain.mjs 的 audit / pack；不重讀全站正文。
 - site-data.json 是正文；assets/translations.json 是獨立白話譯文（接受舊 sec- 前綴和無前綴 ID）。新譯文用無前綴小節 ID，已有譯文不擅自覆寫。
-- people-data.json 和 story-people.json 為人物與小節索引；目前後者仍以標題為鍵，重複標題需先遷移，不可自行猜測人物同一性。
+- people-data.json 完整收錄已核實人物及其相關小節；story-people.json 只精選正文下方的「本節重要人物」，優先主角、關鍵決策者與直接影響主要事件者，不把所有登場人物、單純紀年人物或世系過渡人物列入。其餘人物保留在資料庫及人物頁相關紀事。維護補丁的 names 為精選索引、relatedNames 為僅加入人物頁的小節索引；兩者皆須史料支持。目前 story-people.json 仍以標題為鍵，重複標題需先遷移，不可自行猜測人物同一性。
 - timeline-data.json 為編年；西元前年份用負整數，不存在西元 0 年。assets/event-data.json 是史事索引和地圖共用的人工選錄事件，使用穩定的紀事／小節 ID；日期及涉及國家不得由程式猜測。events.html 由建置產生。assets/relationship-data.json 是人物資料庫與探歷史共用的關係資料；保留不同關係稱謂與已有明確紀事連結，未附出處者不要猜測補入。assets/succession-data.json 為共用君位試錄區段與元年、特例，地圖範圍獨立由 assets/map-data.json 的非重疊分期控制（舊 mapRange 保留相容）；未收錄年份不推定君位。assets/explore.js 的專題家譜仍為人工試錄；map-data.json 只存有依據的示意點，未知年代不自動補繪。作者工作台可編輯上述資料並匯出發布包；scripts/nanko-publish.mjs 預設只驗證，--write 才套用且先備份，不自動推送。
 - 探歷史不設背誦題庫，改為歷史辯論。assets/history-debates.json 為人工整理的試行命題與正反史料；每項證據必須以已發布紀事／小節／史料 ID 及逐字原文定位。區分支持、反面證據與史料限制，不杜撰、不代署主編意見、不設標準答案。
 - articles/、sources/ 等頁面由 scripts/build.mjs 生成；不要手改生成頁。靜態資產置於 assets/，部署由 scripts/package.mjs 包裝。

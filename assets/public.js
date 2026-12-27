@@ -98,7 +98,7 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
    const title=section.querySelector('h2')?.textContent.trim(),names=story[title];
    if(!Array.isArray(names)||!names.length)continue;
    const details=document.createElement('details');details.className='article-people';
-   const summary=document.createElement('summary');summary.textContent='本節人物（'+new Set(names).size+'）';details.append(summary);
+   const summary=document.createElement('summary');summary.textContent='本節重要人物（'+new Set(names).size+'）';details.append(summary);
    const list=document.createElement('p');for(const name of new Set(names)){const a=document.createElement('a');a.textContent=name;a.href=base+'people.html?name='+encodeURIComponent(name);list.append(a,document.createTextNode('　'));}
    details.append(list);section.append(details);
   }
