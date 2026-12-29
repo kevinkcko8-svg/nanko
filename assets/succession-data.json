@@ -2,7 +2,7 @@
   "version": 1,
   "mapRange": [
     -722,
-    -688
+    -677
   ],
   "states": [
     {
@@ -28,8 +28,24 @@
           "label": "莊王",
           "person": "周莊王",
           "from": -697,
-          "to": -688,
+          "to": -682,
           "eraStart": -696,
+          "overrides": {}
+        },
+        {
+          "label": "僖王",
+          "person": "周僖王",
+          "from": -682,
+          "to": -677,
+          "eraStart": -681,
+          "overrides": {}
+        },
+        {
+          "label": "惠王",
+          "person": "周惠王",
+          "from": -677,
+          "to": -677,
+          "eraStart": -676,
           "overrides": {}
         }
       ]
@@ -87,9 +103,22 @@
           "label": "鄭子",
           "person": "鄭子",
           "from": -694,
-          "to": -688,
+          "to": -680,
           "eraStart": -693,
           "overrides": {}
+        },
+        {
+          "label": "厲公",
+          "person": "鄭厲公",
+          "from": -680,
+          "to": -677,
+          "eraStart": -679,
+          "overrides": {
+            "-680": "厲公（復位）",
+            "-679": "厲公後元年",
+            "-678": "厲公後二年",
+            "-677": "厲公後三年"
+          }
         }
       ]
     },
@@ -116,7 +145,7 @@
           "label": "莊公",
           "person": "魯莊公",
           "from": -694,
-          "to": -688,
+          "to": -677,
           "eraStart": -693,
           "overrides": {}
         }
@@ -137,8 +166,27 @@
           "label": "襄公",
           "person": "齊襄公",
           "from": -698,
-          "to": -688,
+          "to": -686,
           "eraStart": -697,
+          "overrides": {}
+        },
+        {
+          "label": "無知",
+          "person": "公孫無知",
+          "from": -686,
+          "to": -685,
+          "eraStart": null,
+          "overrides": {
+            "-686": "無知（自立）",
+            "-685": "無知（被弒）"
+          }
+        },
+        {
+          "label": "桓公",
+          "person": "齊桓公",
+          "from": -685,
+          "to": -677,
+          "eraStart": -685,
           "overrides": {}
         }
       ]
@@ -194,7 +242,7 @@
           "label": "惠公",
           "person": "衛惠公",
           "from": -688,
-          "to": -688,
+          "to": -677,
           "eraStart": -699,
           "overrides": {
             "-688": "惠公十三年（復位）"
@@ -217,8 +265,16 @@
           "label": "文王",
           "person": "楚文王",
           "from": -690,
-          "to": -688,
+          "to": -677,
           "eraStart": -689,
+          "overrides": {}
+        },
+        {
+          "label": "莊敖",
+          "person": "楚莊敖",
+          "from": -677,
+          "to": -677,
+          "eraStart": -676,
           "overrides": {}
         }
       ]
@@ -254,8 +310,26 @@
           "label": "閔公",
           "person": "宋閔公",
           "from": -692,
-          "to": -688,
+          "to": -682,
           "eraStart": -691,
+          "overrides": {}
+        },
+        {
+          "label": "子游",
+          "person": "宋子游",
+          "from": -682,
+          "to": -682,
+          "eraStart": null,
+          "overrides": {
+            "-682": "子游（被立）"
+          }
+        },
+        {
+          "label": "桓公",
+          "person": "宋桓公",
+          "from": -682,
+          "to": -677,
+          "eraStart": -681,
           "overrides": {}
         }
       ]
@@ -291,8 +365,26 @@
           "label": "侯緡",
           "person": "晉侯緡",
           "from": -705,
-          "to": -688,
+          "to": -679,
           "eraStart": -704,
+          "overrides": {
+            "-679": "侯緡（末年）"
+          }
+        },
+        {
+          "label": "武公",
+          "person": "曲沃武公",
+          "from": -678,
+          "to": -677,
+          "eraStart": -715,
+          "overrides": {}
+        },
+        {
+          "label": "獻公",
+          "person": "晉獻公",
+          "from": -677,
+          "to": -677,
+          "eraStart": -676,
           "overrides": {}
         }
       ]
@@ -312,9 +404,86 @@
           "label": "武公",
           "person": "曲沃武公",
           "from": -716,
-          "to": -688,
+          "to": -678,
           "eraStart": -715,
+          "overrides": {
+            "-678": "武公（受命為晉君）"
+          }
+        }
+      ]
+    },
+    {
+      "state": "陳",
+      "terms": [
+        {
+          "label": "宣公",
+          "person": "陳宣公",
+          "from": -687,
+          "to": -677,
+          "eraStart": -692,
           "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "蔡",
+      "terms": [
+        {
+          "label": "哀侯",
+          "person": "蔡哀侯",
+          "from": -687,
+          "to": -677,
+          "eraStart": -694,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "秦",
+      "terms": [
+        {
+          "label": "武公",
+          "person": "秦武公",
+          "from": -687,
+          "to": -678,
+          "eraStart": -697,
+          "overrides": {}
+        },
+        {
+          "label": "德公",
+          "person": "秦德公",
+          "from": -678,
+          "to": -677,
+          "eraStart": -677,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "曹",
+      "terms": [
+        {
+          "label": "莊公",
+          "person": "曹莊公",
+          "from": -687,
+          "to": -677,
+          "eraStart": -701,
+          "overrides": {}
+        }
+      ]
+    },
+    {
+      "state": "邾",
+      "terms": [
+        {
+          "label": "邾子克",
+          "person": "邾儀父",
+          "from": -687,
+          "to": -678,
+          "eraStart": null,
+          "overrides": {
+            "-678": "邾子克（卒）"
+          }
         }
       ]
     }

@@ -126,7 +126,11 @@ const archive=read('events.html');
 const eventRows=timelineRows(timelineData);
 assert.equal((archive.match(/class="event-item event-year-row"/g)||[]).length,eventRows.length,'event year rows missing');
 assert.deepEqual([...archive.matchAll(/<div class="event-original">(.*?)<\/div>/gs)].map(x=>unescape(x[1])),eventRows.map(x=>x.text),'timeline text changed');
-for(const e of curated){assert.ok(archive.includes('id="'+e.id+'"'));assert.ok(read('articles/'+e.entryId+'/index.html').includes('events.html#'+e.id),'missing reverse event link');}
+for(const e of curated){
+ assert.ok(archive.includes('id="'+e.id+'"'));
+ if(e.sectionId)assert.ok(read('articles/'+e.entryId+'/index.html').includes('events.html#'+e.id),'missing reverse event link');
+ else assert.ok(eventRows.some(r=>r.year===e.year),'missing chronology for event');
+}
 const badEvents=structuredClone(eventData);if(badEvents.events.length){badEvents.events[0].sectionId='not-a-section';assert.throws(()=>validateEvents(badEvents,timelineData,entries),/Invalid event section/);}
 assert.ok(read('explore.html').includes('href="./events.html"'));
 assert.ok(read('timeline.html').includes('href="./events.html"'));
@@ -189,4 +193,6 @@ const exploreFixture={entries:{'-841':{},'-723':{},'-722':{},'-688':{},'-686':{}
 assert.deepEqual(explorationYears(exploreFixture,mapFixture),[-722,-688,-686]);
 assert.deepEqual(explorationYears(exploreFixture,{version:1,snapshots:[]}),[-841,-723,-722,-688,-686]);
 assert.equal(Object.hasOwn(exploreFixture.entries,'-841'),true);
+const withPlaceholders={entries:{'-722':{event:'記事'},'-689':{},'-688':{},'-687':{event:'記事'},'-686':{era:'未編年條目',event:''}}};
+assert.deepEqual(explorationYears(withPlaceholders,mapFixture),[-722,-689,-688,-687]);
 console.log('PASS: explore controls start at earliest map period, full chronology preserved.');

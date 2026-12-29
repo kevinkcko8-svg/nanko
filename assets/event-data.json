@@ -104,6 +104,146 @@
       "summary": "楚武王伐隨途中卒，文王繼立。",
       "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
       "sectionId": "66b78eb4-41de-49d6-af26-240a82bb0af2"
+    },
+    {
+      "id": "event-686-qi-coup",
+      "year": -686,
+      "title": "公孫無知弒齊襄公",
+      "states": [
+        "齊"
+      ],
+      "summary": "連稱、管至父因換防失約而起事，公孫無知弒齊襄公，自立為君。",
+      "entryId": "78aff578-2a94-4c44-97a2-207f78b4b69b",
+      "sectionId": "15b1f1a3-372b-4519-83f0-edcbb1fc4fe4"
+    },
+    {
+      "id": "event-685-1-qi-accession",
+      "year": -685,
+      "title": "小白先入齊即位",
+      "states": [
+        "齊",
+        "魯",
+        "莒"
+      ],
+      "summary": "公孫無知被殺，魯國出兵送公子糾回齊。小白自莒搶先入齊，受高傒擁立。莒是小白出奔與返國的起點。",
+      "entryId": "78aff578-2a94-4c44-97a2-207f78b4b69b",
+      "sectionId": "50c42d15-6ee2-4bf0-996b-23fa083ca2f4"
+    },
+    {
+      "id": "event-685-2-qianshi",
+      "year": -685,
+      "title": "乾時之戰",
+      "states": [
+        "齊",
+        "魯"
+      ],
+      "summary": "魯莊公出兵納公子糾，八月在乾時敗於齊軍。齊繼而逼魯殺公子糾，召忽殉主，管仲歸齊。",
+      "entryId": "78aff578-2a94-4c44-97a2-207f78b4b69b",
+      "sectionId": "50c42d15-6ee2-4bf0-996b-23fa083ca2f4"
+    },
+    {
+      "id": "event-684-changshao",
+      "year": -684,
+      "title": "長勺之戰",
+      "states": [
+        "齊",
+        "魯"
+      ],
+      "summary": "正月齊師伐魯，曹劌隨魯莊公出戰，魯軍在長勺擊敗齊軍。"
+    },
+    {
+      "id": "event-682-song-succession",
+      "year": -682,
+      "title": "南宮長萬之亂",
+      "states": [
+        "宋",
+        "曹",
+        "衛",
+        "陳"
+      ],
+      "summary": "南宮長萬殺宋閔公、立子游。蕭叔大心等借曹師平亂，改立宋桓公；猛獲奔衛、南宮長萬奔陳，後皆被送回宋國。"
+    },
+    {
+      "id": "event-681-1-beixing",
+      "year": -681,
+      "title": "北杏之會",
+      "states": [
+        "齊",
+        "宋",
+        "陳",
+        "蔡",
+        "邾"
+      ],
+      "summary": "齊桓公與宋、陳、蔡、邾在北杏會合。《左傳》記此次會合旨在平息宋國內亂後的局勢。"
+    },
+    {
+      "id": "event-681-2-ke",
+      "year": -681,
+      "title": "柯之盟",
+      "states": [
+        "齊",
+        "魯"
+      ],
+      "summary": "冬，齊、魯在柯締盟，兩國自此講和。《史記》另記曹沫迫使齊桓公許諾歸還魯地。"
+    },
+    {
+      "id": "event-680-zheng-return",
+      "year": -680,
+      "title": "鄭厲公復位",
+      "states": [
+        "鄭"
+      ],
+      "summary": "傅瑕殺鄭子及其二子，迎鄭厲公自櫟復位。本站依《左傳》繫於前680年，後元年列於次年。",
+      "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
+      "sectionId": "af093eab-6ddc-4799-a9cc-7dfce3db294a"
+    },
+    {
+      "id": "event-679-1-juan",
+      "year": -679,
+      "title": "鄄之會，齊始霸",
+      "states": [
+        "齊",
+        "宋",
+        "陳",
+        "衛",
+        "鄭"
+      ],
+      "summary": "春，齊桓公與宋、陳、衛、鄭諸侯再會於鄄。《左傳》以這次會合為齊國始霸。"
+    },
+    {
+      "id": "event-679-2-jin",
+      "year": -679,
+      "title": "曲沃武公滅晉侯緡",
+      "states": [
+        "曲沃",
+        "晉"
+      ],
+      "summary": "曲沃武公攻滅晉侯緡，將所得寶器獻給周僖王，次年受周王冊命。",
+      "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
+      "sectionId": "c8cc9134-d6d1-4d75-9ac8-4f294ddc3fe7"
+    },
+    {
+      "id": "event-678-jin-investiture",
+      "year": -678,
+      "title": "周命曲沃武公為晉君",
+      "states": [
+        "周",
+        "曲沃",
+        "晉"
+      ],
+      "summary": "周僖王命曲沃武公以一軍為晉君，曲沃一支正式取代晉國原來的君系。",
+      "entryId": "ffbf797d-f038-4ff4-9349-3b11c597b72d",
+      "sectionId": "c8cc9134-d6d1-4d75-9ac8-4f294ddc3fe7"
+    },
+    {
+      "id": "event-677-sui-garrison",
+      "year": -677,
+      "title": "齊人殲於遂",
+      "states": [
+        "齊",
+        "遂"
+      ],
+      "summary": "齊於前681年滅遂並留軍駐守。前677年，遂地四族設宴使齊軍醉飲，將守軍殺盡。"
     }
   ]
 }

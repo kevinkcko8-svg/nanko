@@ -48,10 +48,10 @@ if(poem)poem.innerHTML='序時記事<br>逐事而書';
  header.append(controls,hint);
  const style=document.createElement('style');style.textContent=`
 .translation-modes{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 4px}
-.translation-modes button{cursor:pointer;border:1px solid #c3c2b8;background:transparent;color:inherit;border-radius:7px;padding:8px 13px;font:inherit;font-size:.9rem}
+.translation-modes button{cursor:pointer;border:1px solid #c3c2b8;background:transparent;color:inherit;border-radius:0;padding:8px 13px;font:inherit;font-size:.9rem}
 .translation-modes button[aria-pressed="true"]{background:#46584c;color:white;border-color:#46584c}
 .translation-hint{font-size:.85rem;opacity:.75;margin:4px 0 14px}
-.modern-prose{white-space:pre-wrap;line-height:2;background:#f3f1e9;padding:18px 20px;margin:12px 0;border-left:3px solid #8a9b83;border-radius:4px}
+.modern-prose{white-space:pre-wrap;line-height:2;background:#f3f1e9;padding:18px 20px;margin:12px 0;border-left:3px solid #8a9b83}
 .modern-prose .translation-label{font-size:.8rem;color:#58685a;font-weight:600;margin:0 0 8px}
 .modern-prose .missing-translation{opacity:.7;font-style:italic}
 [hidden]{display:none!important}

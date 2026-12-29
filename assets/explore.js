@@ -71,24 +71,39 @@ const yearLabel=y=>y<0?'前'+(-y)+'年':y+'年';
 const yearInput=$('year'),jump=$('jump');
 yearInput.min=years[0];yearInput.max=years.at(-1);jump.min=Math.min(...years.map(Math.abs));jump.max=Math.max(...years.map(Math.abs));
 $('range').textContent='探索範圍：'+yearLabel(years[0])+' — '+yearLabel(years.at(-1));
-const requested=Number(new URLSearchParams(location.search).get('year'));
+const params=new URLSearchParams(location.search);
+const requested=Number(params.get('year'));
 let current=years.includes(requested)?requested:requested!==0&&Number.isSafeInteger(requested)?years.reduce((a,b)=>Math.abs(b-requested)<Math.abs(a-requested)?b:a,years[0]):years.includes(-707)?-707:years[0],person='鄭莊公';
 const nearest=n=>years.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a,years[0]);
-function selectYear(n){if(!Number.isFinite(n))return;current=nearest(n);renderYear();}
+function selectYear(n){if(!Number.isFinite(n))return;selectedEvent=null;current=nearest(n);renderYear();}
 function selectPerson(name,scroll=false){if(!people.some(p=>p.name===name))return;person=name;const preferred=Object.keys(networkPresets).find(k=>Object.hasOwn(networkPresets[k].positions,name));networkMode=preferred||'focus';if(scroll){$('storyGraph').hidden=false;$('storyGraph').scrollIntoView({behavior:'smooth'});}renderPeople();}
 function makeButton(text,action){const b=el('button',text);b.type='button';b.addEventListener('click',action);return b;}
 
-const atlasStories=eventData.events.map(e=>[e.year,e.title,e.states,e.summary,e]);
+const atlasStories=eventData.events.slice().sort((a,b)=>a.year-b.year||a.id.localeCompare(b.id));
+let selectedEvent=atlasStories.find(e=>e.id===params.get('event')&&e.year===current)??null;
+const eventButtons=atlasStories.map(event=>{
+ const button=makeButton(yearLabel(event.year)+' '+event.title,()=>{
+  selectedEvent=selectedEvent===event?null:event;
+  current=event.year;
+  if(selectedEvent)mapState=event.states[0];
+  renderYear();
+ });
+ button.disabled=!years.includes(event.year);
+ $('atlasEvents').append(button);
+ return {event,button};
+});
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},label){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(label!==undefined)n.textContent=label;return n;}
 function svgButton(g,label,action){g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',label);g.addEventListener('click',action);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});}
-let mapState='鄭',networkMode='zheng';
+let mapState=selectedEvent?.states[0]??'鄭',networkMode='zheng';
 function renderAtlas(){
- const root=$('atlasMap'),detail=$('atlasDetail'),picks=$('atlasEvents');root.replaceChildren();detail.replaceChildren();picks.replaceChildren();
- for(const [y,t] of [...atlasStories].sort((a,b)=>a[0]-b[0])){const b=makeButton(yearLabel(y)+' '+t,()=>selectYear(y));b.setAttribute('aria-pressed',String(y===current));b.disabled=!years.includes(y);picks.append(b);}
+ const root=$('atlasMap'),detail=$('atlasDetail');
+ root.replaceChildren();detail.replaceChildren();
+ for(const {event,button} of eventButtons)button.setAttribute('aria-pressed',String(event===selectedEvent));
  const snapshot=snapshotAt(maps,current);$('atlasRange').textContent=snapshot?snapshot.title+' · '+yearLabel(snapshot.from)+'—'+yearLabel(snapshot.to):'本年地圖尚未試錄';
  if(!snapshot){root.append(svg('text',{x:380,y:250,'text-anchor':'middle',class:'map-region'},'此年不在地圖試錄範圍'));detail.append(el('p','仍可使用本年記事與完整年表。'));return;}
- const stories=atlasStories.filter(x=>x[0]===current),marked=new Set(stories.flatMap(s=>s[2]));
+ const stories=selectedEvent?[selectedEvent]:atlasStories.filter(e=>e.year===current);
+ const marked=new Set(stories.flatMap(e=>e.states));
  if(!snapshot.points.some(p=>p.state===mapState))mapState=snapshot.points[0].state;
  root.append(svg('rect',{x:0,y:0,width:760,height:500,class:'map-ground'}));
  root.append(svg('text',{x:22,y:26,class:'map-region'},snapshot.title));
@@ -97,12 +112,22 @@ function renderAtlas(){
  const active=marked.has(state),selected=state===mapState,g=svg('g',{class:'map-node'+(active?' event':'')+(selected?' selected':'')+(uncertain?' uncertain':''),transform:'translate('+x+' '+y+')'});
  g.append(svg('circle',{r:22,class:'map-dot'}),svg('text',{y:1,'text-anchor':'middle','dominant-baseline':'middle',class:'map-name'},state));
  const terms=activeTerms(state,current);
- if(terms.length)g.append(svg('text',{y:37,'text-anchor':'middle',class:'map-ruler'},terms.map(t=>reignLabel(t,current)).join('／')));
+ if(terms.length){
+  const label=svg('text',{y:37,'text-anchor':'middle',class:'map-ruler'});
+  terms.forEach((t,i)=>label.append(svg('tspan',{x:0,dy:i?14:0},reignLabel(t,current))));
+  g.append(label);
+ }
  g.append(svg('title',{},state+'：'+description));svgButton(g,state+'，'+description+(active?'，本年選錄事件相關':''),()=>{mapState=state;renderAtlas();});root.append(g);}
  const point=snapshot.points.find(p=>p.state===mapState),terms=activeTerms(mapState,current);
  detail.append(el('p',yearLabel(current)+' · '+mapState,'eyebrow'),el('h3',mapState+'｜'+point.description),el('p',snapshot.notes,'explore-note'),el('p',terms.length?'君位（試錄）：'+terms.map(t=>reignLabel(t,current)).join('、'):'君位尚未試錄。','explore-note'));
  for(const t of terms)detail.append(makeButton('查看 '+t.person,()=>selectPerson(t.person,true)));
- for(const story of stories){detail.append(el('h4',story[1]),el('p',story[3]),el('p',story[2].includes(mapState)?'此國與選錄事件有關。':'此國不在本則選錄事件之內。','explore-note'));const a=el('a','閱讀紀事 →');a.href='./articles/'+encodeURIComponent(story[4].entryId)+'/#sec-'+encodeURIComponent(story[4].sectionId);detail.append(a);const b=el('a','史事索引 →');b.href='./events.html#'+encodeURIComponent(story[4].id);detail.append(b);}
+ for(const story of stories){
+  detail.append(el('h4',story.title),el('p',story.summary),el('p','涉及：'+story.states.join('、'),'explore-note'));
+  if(story.sectionId){
+   const source=el('a','閱讀紀事');source.href='./articles/'+encodeURIComponent(story.entryId)+'/#sec-'+encodeURIComponent(story.sectionId);detail.append(source,document.createTextNode('　'));
+  }
+  const archive=el('a','史事索引');archive.href='./events.html#'+encodeURIComponent(story.id);detail.append(archive);
+ }
  if(!stories.length)detail.append(el('p','本年暫無人工選錄的地圖事件；請參考下方完整本年記事。','explore-note'));
 }
 const networkPresets={

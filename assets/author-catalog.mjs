@@ -61,7 +61,7 @@ function render(){
  }else if(kind==='relations'){
   field('a','人物甲',v.a,peopleOpts());field('b','人物乙',v.b,peopleOpts());field('ab','從甲看乙的關係（例如：子）',v.ab);field('ba','從乙看甲的關係（例如：父）',v.ba);field('refs','相關紀事依據（可多選）',(v.refs??[]).map(r=>r.entryId+'/'+r.sectionId),ids,true);form.append(note('同篇登場不代表直接關係。新增關係須明確選取至少一項依據。'));
  }else if(kind==='events'){
-  field('year','西元年份（前722填 -722）',v.year);field('title','史事標題',v.title);field('states','涉及國家（每行一項）',(v.states??[]).join('\n'));field('summary','摘要',v.summary);field('section','相關小紀事',v.entryId?v.entryId+'/'+v.sectionId:'',ids);
+  field('year','西元年份（前722填 -722）',v.year);field('title','史事標題',v.title);field('states','涉及國家（每行一項）',(v.states??[]).join('\n'));field('summary','摘要',v.summary);field('section','相關小紀事（可留空，連至本年記事）',v.entryId?v.entryId+'/'+v.sectionId:'',ids);
  }else if(kind==='succession'){
   field('state','國別／支系',v.state);field('label','君位顯示名稱',v.label);field('person','對應人物',v.person,peopleOpts());field('from','試錄起年',v.from);field('to','試錄末年',v.to);field('eraStart','正式元年（未知留空）',v.eraStart);field('overrides','特殊紀年（每行 年份=顯示文字）',Object.entries(v.overrides??{}).map(([k,x])=>k+'='+x).join('\n'));form.append(note('同年換君可並列；試錄區段不是完整在位年。復位與元年需核實，不由程式推斷。'));
  }else{
@@ -81,7 +81,7 @@ function makeNext(del=false){
  }else if(kind==='relations'){
   if(del)next.relations.relations.splice(i,1);else{const v={a:val('a'),b:val('b'),ab:val('ab'),ba:val('ba'),views:unique([...(r?.v.views??[]),'editorial']),refs:refs()};if(!r&&!v.refs.length)throw Error('新增直接關係須選擇相關紀事');if(v.a>v.b)[v.a,v.b,v.ab,v.ba]=[v.b,v.a,v.ba,v.ab];if(r)next.relations.relations[i]=v;else next.relations.relations.push(v);}
  }else if(kind==='events'){
-  if(del)next.events.events.splice(i,1);else{const [entryId,sectionId]=val('section').split('/');const v={id:r?.v.id??'event-'+crypto.randomUUID(),year:year('year'),title:val('title'),states:unique(lines(val('states'))),summary:val('summary'),entryId,sectionId};if(r)next.events.events[i]=v;else next.events.events.push(v);}
+  if(del)next.events.events.splice(i,1);else{const [entryId,sectionId]=val('section').split('/');const v={id:r?.v.id??'event-'+crypto.randomUUID(),year:year('year'),title:val('title'),states:unique(lines(val('states'))),summary:val('summary'),...(entryId?{entryId,sectionId}:{})};if(r)next.events.events[i]=v;else next.events.events.push(v);}
  }else if(kind==='succession'){
   if(r){const [a,b]=selected.split(':').map(Number);next.succession.states[a].terms.splice(b,1);}
   if(!del){const overrides={};for(const line of lines(val('overrides'))){const m=line.match(/^(-?\d+)=(.+)$/);if(!m)throw Error('特殊紀年格式：年份=顯示文字');overrides[m[1]]=m[2];}let s=next.succession.states.find(x=>x.state===val('state'));if(!s){s={state:val('state'),terms:[]};next.succession.states.push(s);}s.terms.push({label:val('label'),person:val('person'),from:year('from'),to:year('to'),eraStart:val('eraStart')?year('eraStart'):null,overrides});}
