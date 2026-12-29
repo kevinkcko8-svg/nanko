@@ -17,6 +17,7 @@
       "id": "event-722-2",
       "year": -722,
       "title": "鄭伯克段",
+      "featured": true,
       "states": [
         "鄭",
         "衛"
@@ -44,6 +45,7 @@
       "id": "event-707-4",
       "year": -707,
       "title": "繻葛之戰",
+      "featured": true,
       "states": [
         "周",
         "蔡",
@@ -97,6 +99,7 @@
       "id": "event-690-8",
       "year": -690,
       "title": "楚武王與隨",
+      "featured": true,
       "states": [
         "楚",
         "隨"
@@ -133,6 +136,7 @@
       "id": "event-685-2-qianshi",
       "year": -685,
       "title": "乾時之戰",
+      "featured": true,
       "states": [
         "齊",
         "魯"
@@ -201,6 +205,7 @@
       "id": "event-679-1-juan",
       "year": -679,
       "title": "鄄之會，齊始霸",
+      "featured": true,
       "states": [
         "齊",
         "宋",
@@ -226,6 +231,7 @@
       "id": "event-678-jin-investiture",
       "year": -678,
       "title": "周命曲沃武公為晉君",
+      "featured": true,
       "states": [
         "周",
         "曲沃",

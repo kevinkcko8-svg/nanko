@@ -81,7 +81,7 @@ function makeButton(text,action){const b=el('button',text);b.type='button';b.add
 
 const atlasStories=eventData.events.slice().sort((a,b)=>a.year-b.year||a.id.localeCompare(b.id));
 let selectedEvent=atlasStories.find(e=>e.id===params.get('event')&&e.year===current)??null;
-const eventButtons=atlasStories.map(event=>{
+const eventButtons=atlasStories.filter(event=>event.featured===true).map(event=>{
  const button=makeButton(yearLabel(event.year)+' '+event.title,()=>{
   selectedEvent=selectedEvent===event?null:event;
   current=event.year;
