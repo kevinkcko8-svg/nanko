@@ -89,7 +89,7 @@ function paginate(p,firstFolio=1){
   const spread=node('div','book-spread');
   const left=leaves[i+1]||node('div','book-leaf book-blank');
   if(!leaves[i+1])left.setAttribute('aria-hidden','true');
-  const folio='第'+formalNumber(firstFolio+i/2)+'頁';
+  const folio=formalNumber(firstFolio+i/2);
   spread.append(leaves[i],spine(label,folio),left);fragment.append(spread);
  }
  p.replaceChildren(fragment);
