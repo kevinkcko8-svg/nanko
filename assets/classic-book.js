@@ -8,12 +8,12 @@ const prose=Array.from(article?.querySelectorAll('.prose')||[]).filter(p=>p.chil
 const texts=new Map(prose.map(p=>[p,p.textContent]));
 const sections=Array.from(article?.querySelectorAll('.reading-section')||[]);
 const metadata=(article?.querySelector('.article-header .eyebrow')?.textContent||'').split(/\s*\/\s*/);
-const chronicle=metadata[1]||'',entry=metadata[2]||'',entryTitle=article?.querySelector('.article-header h1')?.textContent.trim()||'';
+const entry=metadata[2]||'',entryTitle=article?.querySelector('.article-header h1')?.textContent.trim()||'';
 function headingFor(p){
  if(p.classList.contains('source-prose'))return '';
  const section=p.closest('.reading-section'), title=section?.querySelector('h2')?.textContent.trim()||'';
  if(!title)return '';
- const opening=section===sections[0]?['南柯紀事',chronicle,entryTitle].filter(Boolean).join('　')+'\n':'';
+ const opening=section===sections[0]?['南柯紀事',entry,entryTitle].filter(Boolean).join('　')+'\n':'';
  return opening+'　　　　'+title+'\n';
 }
 function formalNumber(n){
