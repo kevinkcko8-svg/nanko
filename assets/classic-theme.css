@@ -103,3 +103,22 @@ html[data-nanko-theme="classic"] .book-opening::before{content:attr(data-heading
 html[data-nanko-theme="classic"] .reading-section:has(> .prose.bookified:not([hidden]))>h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 html[data-nanko-theme="classic"] .book-spine-label{letter-spacing:.06em;gap:8px}
 @media(max-width:600px){html[data-nanko-theme="classic"] .book-spine-label{font-size:11px;letter-spacing:0;gap:5px}html[data-nanko-theme="classic"] .book-spine-label::after{font-size:11px}}
+
+/* Homepage catalogue: the first column is the chronicle heading, then all entries in reading order. */
+html[data-nanko-theme="classic"] .classic-catalog{display:block;margin-top:36px;margin-bottom:26px}
+html[data-nanko-theme="classic"] .classic-catalog-scroll{overflow-x:auto;border:3px double var(--book-rule);padding:5px;scrollbar-width:thin;scrollbar-color:#ad9878 transparent;overscroll-behavior-inline:contain;background:var(--book-paper)}
+html[data-nanko-theme="classic"] .classic-catalog-sheet{display:flex;direction:rtl;width:100%;min-width:max-content;border:1px solid var(--book-rule);background:var(--book-paper)}
+html[data-nanko-theme="classic"] .classic-catalog-column{flex:1 0 83px;min-width:83px;height:410px;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;writing-mode:vertical-rl;direction:ltr;text-orientation:upright;white-space:nowrap;gap:1.25em;padding:29px 8px;border-left:1px solid #c8b69a;color:#30271e;font:400 25px/1.3 var(--kai);letter-spacing:.08em}
+html[data-nanko-theme="classic"] .classic-catalog-column:last-child{border-left:0}
+html[data-nanko-theme="classic"] .classic-catalog-heading{background:#ebdfc8;border-left:1px solid var(--book-rule);font-size:25px;padding-top:15px;gap:.65em;font-weight:600}
+html[data-nanko-theme="classic"] .classic-catalog-entry{padding-top:55px}
+html[data-nanko-theme="classic"] .classic-entry-number{font-size:22px;color:#544331}
+html[data-nanko-theme="classic"] .classic-entry-title{color:#30271e}
+html[data-nanko-theme="classic"] .classic-catalog-entry:hover,html[data-nanko-theme="classic"] .classic-catalog-entry:focus-visible{background:#e8d9bd;color:#893d32;outline-offset:-4px}
+html[data-nanko-theme="classic"] .classic-catalog-entry:hover .classic-entry-title{color:#893d32}
+html[data-nanko-theme="classic"] .classic-catalog-caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+html[data-nanko-theme="classic"] .classic-catalog-caption a{color:var(--green)}
+html[data-nanko-theme="classic"] .classic-catalog~.hero{display:block;padding-top:30px;padding-bottom:38px}
+html[data-nanko-theme="classic"] .classic-catalog~.hero .hero-art,html[data-nanko-theme="classic"] .home-reading-index{display:none}
+html[data-nanko-theme="classic"] .classic-catalog~.hero h1{font-size:clamp(27px,3.2vw,38px)}
+@media(max-width:600px){html[data-nanko-theme="classic"] .classic-catalog{margin-top:22px;margin-bottom:15px}html[data-nanko-theme="classic"] .classic-catalog-column{flex-basis:66px;min-width:66px;height:350px;font-size:21px;padding-top:41px}html[data-nanko-theme="classic"] .classic-catalog-heading{font-size:21px;padding-top:13px}html[data-nanko-theme="classic"] .classic-entry-number{font-size:19px}html[data-nanko-theme="classic"] .classic-catalog~.hero{padding-top:16px;padding-bottom:25px}}

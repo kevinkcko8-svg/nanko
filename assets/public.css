@@ -74,3 +74,8 @@
 
 /* Understated, read-only site-wide visitor totals */
 footer .visitor-counts{margin:8px 0 0;color:var(--muted);font-size:11px;letter-spacing:.025em;font-variant-numeric:tabular-nums;opacity:.85}
+
+/* Home woodblock catalogue is opt-in; the brush glyph is shared by both themes. */
+.classic-catalog{display:none}
+.header .seal{position:relative;color:transparent;letter-spacing:0}
+.header .seal::after{content:"";position:absolute;inset:5px;background:url("./ko-brush.svg") center/contain no-repeat;pointer-events:none}
