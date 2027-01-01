@@ -62,7 +62,7 @@ function classicCatalog(){
 shell('index.html',subtitle,'以紀事本末的方式整理中國歷史，對照《史記》《尚書》等古籍原文。從西周出發，閱讀武王伐紂、周公攝政、成康昭穆，交流史料與不同解讀。',`
 <section class="classic-scroll-front" aria-labelledby="classic-scroll-title">
  <div class="classic-scroll-inscription">
-  <h1 class="classic-scroll-title" id="classic-scroll-title">南柯紀事</h1>
+  <p class="classic-scroll-title" id="classic-scroll-title" role="heading" aria-level="1">南柯紀事</p>
   <div class="classic-scroll-quotes">
    <blockquote class="classic-scroll-quote"><p>仰觀宇宙之大，俯察品類之盛</p><cite>蘭亭集序</cite></blockquote>
    <blockquote class="classic-scroll-quote"><p>縱一葦之所如，凌萬頃之茫然</p><cite>赤壁賦</cite></blockquote>
