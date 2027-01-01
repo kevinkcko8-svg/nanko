@@ -93,3 +93,13 @@ html[data-nanko-theme="classic"] .book-cover-leaf{writing-mode:vertical-rl;direc
 html[data-nanko-theme="classic"] .book-cover-inscription{font-size:clamp(20px,2.7vw,35px);line-height:1.8;letter-spacing:.14em}
 @media(max-width:850px){html[data-nanko-theme="classic"] .prose.bookified{--book-spine-width:28px;--book-height:414px}html[data-nanko-theme="classic"] .book-leaf{font-size:19px;line-height:1.5;padding:12px 7px}}
 @media(max-width:600px){html[data-nanko-theme="classic"] .prose.bookified{--book-spine-width:24px;--book-height:365px}html[data-nanko-theme="classic"] .book-leaf{font-size:18px;line-height:1.48;padding:10px 6px;outline-offset:-4px}html[data-nanko-theme="classic"] .book-spine-label{font-size:12px;gap:8px}html[data-nanko-theme="classic"] .book-spine::before,html[data-nanko-theme="classic"] .book-spine::after{height:17px}html[data-nanko-theme="classic"] .hero-art.classic-cover-ready{display:block;max-width:320px;width:100%;height:278px;aspect-ratio:auto;margin:26px auto 0}html[data-nanko-theme="classic"] .source-card{padding:12px}}
+
+/* Traditional opening formulas and fine vertical column rules. */
+html[data-nanko-theme="classic"] .book-leaf{
+ background-image:repeating-linear-gradient(to left,transparent 0,transparent calc(1lh - 1px),rgba(126,103,72,.17) calc(1lh - 1px),rgba(126,103,72,.17) 1lh);
+ background-origin:content-box;background-clip:content-box;
+}
+html[data-nanko-theme="classic"] .book-opening::before{content:attr(data-heading);white-space:pre-wrap}
+html[data-nanko-theme="classic"] .reading-section:has(> .prose.bookified:not([hidden]))>h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html[data-nanko-theme="classic"] .book-spine-label{letter-spacing:.06em;gap:8px}
+@media(max-width:600px){html[data-nanko-theme="classic"] .book-spine-label{font-size:11px;letter-spacing:0;gap:5px}html[data-nanko-theme="classic"] .book-spine-label::after{font-size:11px}}
