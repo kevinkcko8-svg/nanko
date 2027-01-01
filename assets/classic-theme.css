@@ -64,3 +64,32 @@ html[data-nanko-theme="classic"] footer{border-top:3px double var(--line)}
 html[data-nanko-theme="classic"] ::selection{background:#e3c7a7}
 @media(min-width:851px){html[data-nanko-theme="classic"] .hero{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}html[data-nanko-theme="classic"] .reader-layout{gap:54px}html[data-nanko-theme="classic"] .reader-layout article{border-left:1px solid var(--line);padding-left:32px}}
 @media(max-width:600px){html[data-nanko-theme="classic"] .hero{padding-top:35px;padding-bottom:32px}html[data-nanko-theme="classic"] .prose{font-size:17px;line-height:2.25}html[data-nanko-theme="classic"] .reading-section{padding:30px 0}html[data-nanko-theme="classic"] .entry-card{padding:18px 0}}
+
+/* Woodblock folio edition: true vertical reading, two half-leaves and a central fish-tail. */
+html[data-nanko-theme="classic"]{--kai:"DFKai-SB","BiauKai","KaiTi TC","Kaiti TC","STKaiti","KaiTi","LXGW WenKai TC","Noto Serif TC",serif;--book-rule:#66513a;--book-paper:#f6efdf}
+html[data-nanko-theme="classic"] .brand,
+html[data-nanko-theme="classic"] h1,html[data-nanko-theme="classic"] h2,html[data-nanko-theme="classic"] h3,
+html[data-nanko-theme="classic"] .header nav,html[data-nanko-theme="classic"] .vertical-poem{font-family:var(--kai)}
+html[data-nanko-theme="classic"] .reader-layout article{min-width:0}
+html[data-nanko-theme="classic"] .prose.bookified{--book-spine-width:34px;--book-height:482px;white-space:normal;font-family:var(--kai);letter-spacing:0;position:relative}
+html[data-nanko-theme="classic"] .book-spread{display:grid;grid-template-columns:minmax(0,1fr) var(--book-spine-width) minmax(0,1fr);direction:rtl;border:2px solid var(--book-rule);background:var(--book-paper);margin:0 0 24px;position:relative}
+html[data-nanko-theme="classic"] .book-leaf{writing-mode:vertical-rl;text-orientation:mixed;direction:ltr;white-space:pre-wrap;overflow-wrap:anywhere;line-break:strict;word-break:normal;font:400 21px/1.58 var(--kai);letter-spacing:.025em;height:var(--book-height);width:100%;min-width:0;box-sizing:border-box;padding:15px 10px;color:#30271e;border:1px solid var(--book-rule);outline:1px solid #b7a58a;outline-offset:-5px;overflow:visible}
+html[data-nanko-theme="classic"] .book-measure{position:absolute;top:0;left:-100000px;visibility:hidden;pointer-events:none;overflow:hidden}
+html[data-nanko-theme="classic"] .book-spine{position:relative;min-width:0;direction:ltr;background:#e8d9bd;border-inline:1px solid var(--book-rule);display:flex;justify-content:center;align-items:center;color:#493825}
+html[data-nanko-theme="classic"] .book-spine::before,
+html[data-nanko-theme="classic"] .book-spine::after{content:"";position:absolute;left:0;right:0;height:24px;background:var(--book-rule);clip-path:polygon(0 0,50% 34%,100% 0,100% 40%,50% 100%,0 40%)}
+html[data-nanko-theme="classic"] .book-spine::before{top:15px}
+html[data-nanko-theme="classic"] .book-spine::after{bottom:15px;transform:rotate(180deg)}
+html[data-nanko-theme="classic"] .book-spine-label{writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;gap:12px;font:400 14px/1.3 var(--kai);letter-spacing:.14em}
+html[data-nanko-theme="classic"] .book-spine-label::before{content:attr(data-title)}
+html[data-nanko-theme="classic"] .book-spine-label::after{content:attr(data-folio);font-size:12px;color:#893d32;letter-spacing:.07em}
+html[data-nanko-theme="classic"] .source-card .bookified{margin:14px 0}
+.classic-frontispiece{display:none}
+html[data-nanko-theme="classic"] .hero-art.classic-cover-ready{border:2px solid var(--book-rule);outline:0;background:var(--book-paper);box-shadow:none}
+html[data-nanko-theme="classic"] .hero-art.classic-cover-ready>:not(.classic-frontispiece),
+html[data-nanko-theme="classic"] .hero-art.classic-cover-ready::after{display:none}
+html[data-nanko-theme="classic"] .classic-frontispiece{position:absolute;inset:8px;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);direction:rtl;border:1px solid var(--book-rule)}
+html[data-nanko-theme="classic"] .book-cover-leaf{writing-mode:vertical-rl;direction:ltr;white-space:pre-wrap;text-orientation:upright;display:grid;place-items:center;color:#30271e;outline:1px solid #a08b6d;outline-offset:-7px;font:400 clamp(28px,4.4vw,57px)/1.6 var(--kai);letter-spacing:.2em}
+html[data-nanko-theme="classic"] .book-cover-inscription{font-size:clamp(20px,2.7vw,35px);line-height:1.8;letter-spacing:.14em}
+@media(max-width:850px){html[data-nanko-theme="classic"] .prose.bookified{--book-spine-width:28px;--book-height:414px}html[data-nanko-theme="classic"] .book-leaf{font-size:19px;line-height:1.5;padding:12px 7px}}
+@media(max-width:600px){html[data-nanko-theme="classic"] .prose.bookified{--book-spine-width:24px;--book-height:365px}html[data-nanko-theme="classic"] .book-leaf{font-size:18px;line-height:1.48;padding:10px 6px;outline-offset:-4px}html[data-nanko-theme="classic"] .book-spine-label{font-size:12px;gap:8px}html[data-nanko-theme="classic"] .book-spine::before,html[data-nanko-theme="classic"] .book-spine::after{height:17px}html[data-nanko-theme="classic"] .hero-art.classic-cover-ready{display:block;max-width:320px;width:100%;height:278px;aspect-ratio:auto;margin:26px auto 0}html[data-nanko-theme="classic"] .source-card{padding:12px}}
