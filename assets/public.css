@@ -79,3 +79,5 @@ footer .visitor-counts{margin:8px 0 0;color:var(--muted);font-size:11px;letter-s
 .classic-catalog{display:none}
 .header .seal{position:relative;color:transparent;letter-spacing:0}
 .header .seal::after{content:"";position:absolute;inset:5px;background:url("./ko-brush.svg") center/contain no-repeat;pointer-events:none}
+
+.classic-scroll-front{display:none}

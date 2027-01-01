@@ -7,7 +7,7 @@ if(!script||!header||document.querySelector('.theme-switch'))return;
 const key='nanko-visual-theme-v1', root=document.documentElement;
 let selected='original';
 try{if(localStorage.getItem(key)==='classic')selected='classic';}catch{}
-const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('classic-theme.css?v=6',script.src).href;
+const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('classic-theme.css?v=7',script.src).href;
 const control=document.createElement('div');control.className='theme-switch';control.setAttribute('role','group');control.setAttribute('aria-label','網站外觀');
 const label=document.createElement('span');label.textContent='版式';control.append(label);
 const buttons=[['original','原版'],['classic','古風']].map(([mode,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>apply(mode,true));control.append(b);return [mode,b];});
