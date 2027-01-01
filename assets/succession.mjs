@@ -26,6 +26,18 @@ export function reignLabel(t,y){
  return t.label+z+'年';
 }
 export function atYear(s,y){return s.terms.filter(t=>t.from<=y&&y<=t.to);}
+// 史記《十二諸侯年表》的國別依序，吳在後期始列；曲沃為晉之暫列旁支。
+export const yearbookOrder=['周','魯','齊','晉','曲沃','秦','楚','宋','衛','陳','蔡','曹','鄭','燕','吳'];
+export function yearbookSeries(data){return yearbookOrder.map(state=>data.states.find(s=>s.state===state)).filter(Boolean);}
+export function yearbookStatesAt(data,y){
+ const byState=new Map(data.states.map(s=>[s.state,s]));
+ return yearbookOrder.filter(state=>{
+  if(state==='曲沃')return y<=-678&&byState.has(state)&&atYear(byState.get(state),y).length>0;
+  if(state==='吳')return byState.has(state)&&atYear(byState.get(state),y).length>0;
+  return true;
+ });
+}
+
 export function chartWindow(data,current,width=35){
  const terms=data.states.flatMap(s=>s.terms),lo=Math.min(...terms.map(t=>ordinal(t.from))),hi=Math.max(...terms.map(t=>ordinal(t.to)));
  const span=Math.min(width,hi-lo+1),start=Math.max(lo,Math.min(hi-span+1,ordinal(current)-Math.floor(span/2)));

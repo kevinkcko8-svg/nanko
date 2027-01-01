@@ -486,6 +486,43 @@
           }
         }
       ]
+    },
+    {
+      "state": "燕",
+      "terms": [
+        {
+          "label": "穆侯",
+          "person": "燕穆侯",
+          "from": -722,
+          "to": -711,
+          "eraStart": -728,
+          "overrides": {}
+        },
+        {
+          "label": "宣侯",
+          "person": "燕宣侯",
+          "from": -711,
+          "to": -698,
+          "eraStart": -710,
+          "overrides": {}
+        },
+        {
+          "label": "桓侯",
+          "person": "燕桓侯",
+          "from": -698,
+          "to": -691,
+          "eraStart": -697,
+          "overrides": {}
+        },
+        {
+          "label": "莊公",
+          "person": "燕莊公",
+          "from": -691,
+          "to": -677,
+          "eraStart": -690,
+          "overrides": {}
+        }
+      ]
     }
   ]
 }

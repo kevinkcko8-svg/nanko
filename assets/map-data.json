@@ -85,26 +85,40 @@
           "uncertain": true
         },
         {
-          "state": "隨",
-          "x": 235,
-          "y": 465,
-          "description": "漢東隨地一帶",
+          "state": "燕",
+          "x": 500,
+          "y": 48,
+          "description": "北燕，今北京西南至河北北部一帶；都邑曾遷徙，本圖僅示意區域（參考孔華〈燕國始封地考疑〉）",
+          "uncertain": true
+        },
+        {
+          "state": "秦",
+          "x": 53,
+          "y": 279,
+          "description": "關中西部一帶；僅示意秦國區域，不標定各年都邑",
+          "uncertain": false
+        },
+        {
+          "state": "曹",
+          "x": 422,
+          "y": 122,
+          "description": "陶丘；今山東定陶一帶",
           "uncertain": false
         }
       ],
-      "notes": "沿用本站既有春秋地望試錄；僅示意相對方位，並非實測坐標或國界。"
+      "notes": "國別依《史記・十二諸侯年表》取周與本期十二諸侯；曲沃暫作晉國旁支單列。地望僅示意相對方位，非實測坐標或國界。燕的紀年參照《史記・燕召公世家》及《十二諸侯年表》。"
     },
     {
       "id": "early-qi-hegemony",
       "title": "齊桓始霸前後列國示意",
       "from": -687,
-      "to": -677,
+      "to": -678,
       "points": [
         {
           "state": "晉",
           "x": 120,
           "y": 63,
-          "description": "今山西南部一帶；前679年晉侯緡之政權為曲沃所滅",
+          "description": "今山西南部一帶；前679年曲沃滅晉侯緡政權，次年周王命曲沃武公為晉君",
           "uncertain": false
         },
         {
@@ -178,11 +192,104 @@
           "uncertain": true
         },
         {
-          "state": "隨",
-          "x": 235,
-          "y": 465,
-          "description": "漢東隨地一帶",
+          "state": "秦",
+          "x": 53,
+          "y": 279,
+          "description": "雍、平陽一帶；前677年秦德公居雍",
           "uncertain": false
+        },
+        {
+          "state": "曹",
+          "x": 422,
+          "y": 122,
+          "description": "陶丘；今山東定陶一帶",
+          "uncertain": false
+        },
+        {
+          "state": "燕",
+          "x": 500,
+          "y": 48,
+          "description": "北燕，今北京西南至河北北部一帶；都邑曾遷徙，本圖僅示意區域（參考孔華〈燕國始封地考疑〉）",
+          "uncertain": true
+        }
+      ],
+      "notes": "國別依《史記・十二諸侯年表》取周與本期十二諸侯；曲沃暫作晉國旁支單列。地望僅示意相對方位，非實測坐標或國界。燕的紀年參照《史記・燕召公世家》及《十二諸侯年表》。 衛惠公復位及曲沃武公受命之年沿用本站正文的編排。"
+    },
+    {
+      "id": "early-qi-hegemony-after-quwo",
+      "title": "齊桓始霸・曲沃併晉後",
+      "from": -677,
+      "to": -677,
+      "points": [
+        {
+          "state": "晉",
+          "x": 120,
+          "y": 63,
+          "description": "今山西南部一帶；前678年曲沃武公受命為晉君，今以晉國統一列示",
+          "uncertain": false
+        },
+        {
+          "state": "周",
+          "x": 92,
+          "y": 185,
+          "description": "王畿／洛邑一帶",
+          "uncertain": false
+        },
+        {
+          "state": "鄭",
+          "x": 243,
+          "y": 205,
+          "description": "新鄭一帶",
+          "uncertain": false
+        },
+        {
+          "state": "衛",
+          "x": 307,
+          "y": 80,
+          "description": "朝歌一帶",
+          "uncertain": false
+        },
+        {
+          "state": "宋",
+          "x": 445,
+          "y": 218,
+          "description": "商丘一帶",
+          "uncertain": false
+        },
+        {
+          "state": "魯",
+          "x": 578,
+          "y": 140,
+          "description": "曲阜一帶",
+          "uncertain": false
+        },
+        {
+          "state": "齊",
+          "x": 666,
+          "y": 64,
+          "description": "臨淄一帶",
+          "uncertain": false
+        },
+        {
+          "state": "陳",
+          "x": 370,
+          "y": 305,
+          "description": "宛丘一帶",
+          "uncertain": false
+        },
+        {
+          "state": "蔡",
+          "x": 296,
+          "y": 375,
+          "description": "上蔡一帶",
+          "uncertain": false
+        },
+        {
+          "state": "楚",
+          "x": 95,
+          "y": 405,
+          "description": "江漢及其附近；楚都地望存疑",
+          "uncertain": true
         },
         {
           "state": "秦",
@@ -199,28 +306,14 @@
           "uncertain": false
         },
         {
-          "state": "莒",
-          "x": 711,
-          "y": 192,
-          "description": "今山東莒縣一帶",
-          "uncertain": false
-        },
-        {
-          "state": "邾",
-          "x": 622,
-          "y": 251,
-          "description": "今山東鄒城一帶；此處示意邾的活動範圍",
-          "uncertain": false
-        },
-        {
-          "state": "遂",
-          "x": 529,
-          "y": 65,
-          "description": "今山東肥城、寧陽附近；前681年為齊所滅，此後仍標示遂地",
+          "state": "燕",
+          "x": 500,
+          "y": 48,
+          "description": "北燕，今北京西南至河北北部一帶；都邑曾遷徙，本圖僅示意區域（參考孔華〈燕國始封地考疑〉）",
           "uncertain": true
         }
       ],
-      "notes": "示意相對方位與史事涉及地。君年主要依本站年表與《史記・十二諸侯年表》；衛惠公復位及曲沃武公受命之年沿用本站依《左傳》的編排。"
+      "notes": "國別依《史記・十二諸侯年表》取周與本期十二諸侯。曲沃已併入晉，不另列。地望僅示意相對方位，非實測坐標或國界。"
     }
   ]
 }

@@ -51,12 +51,12 @@ const people=[
 ['華督','宋',[],'宋國大夫。','宋華督']
 ].map(([name,state,aliases,bio,section])=>({name,state,aliases,bio,section}));
 const {neighbors,focusLayout}=await import('./relationships.mjs');
-const {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows}=await import('./succession.mjs');
+const {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows,yearbookSeries,yearbookStatesAt}=await import('./succession.mjs');
 const {validateMaps,snapshotAt,explorationYears}=await import('./maps.mjs');
 const [timeline,site,profiles,storyPeople,eventData,relationshipData,successionData,mapData]=await Promise.all(['timeline-data.json','site-data.json','people-data.json','story-people.json','assets/event-data.json','assets/relationship-data.json','assets/succession-data.json','assets/map-data.json'].map(async p=>{const r=await fetch('./'+p);if(!r.ok)throw Error(p);return r.json();}));
 const rel=relationshipData.relations;
 const succession=validateSuccession(successionData,profiles),maps=validateMaps(mapData);
-const states=succession.states.map(s=>s.state),byState=new Map(succession.states.map(s=>[s.state,s]));
+const states=succession.states.map(s=>s.state),yearbook=yearbookSeries(succession),byState=new Map(succession.states.map(s=>[s.state,s]));
 const activeTerms=(state,y)=>byState.has(state)?atYear(byState.get(state),y):[];
 const countryPicker=$('stateSelect');const previousState=countryPicker.value;countryPicker.replaceChildren();for(const state of states){const option=el('option',state);option.value=state;countryPicker.append(option);}if(states.includes(previousState))countryPicker.value=previousState;
 const legacyPeople=new Map(people.map(p=>[p.name,p]));
@@ -104,11 +104,14 @@ function renderAtlas(){
  if(!snapshot){root.append(svg('text',{x:380,y:250,'text-anchor':'middle',class:'map-region'},'此年不在地圖試錄範圍'));detail.append(el('p','仍可使用本年記事與完整年表。'));return;}
  const stories=selectedEvent?[selectedEvent]:atlasStories.filter(e=>e.year===current);
  const marked=new Set(stories.flatMap(e=>e.states));
- if(!snapshot.points.some(p=>p.state===mapState))mapState=snapshot.points[0].state;
+ const allowed=new Set(yearbookStatesAt(succession,current));
+ const points=snapshot.points.filter(p=>allowed.has(p.state));
+ if(!points.length){detail.append(el('p','本年尚無年表國別的地圖試錄。'));return;}
+ if(!points.some(p=>p.state===mapState))mapState=points[0].state;
  root.append(svg('rect',{x:0,y:0,width:760,height:500,class:'map-ground'}));
  root.append(svg('text',{x:22,y:26,class:'map-region'},snapshot.title));
  root.append(svg('path',{d:'M710 96 V38 M703 49 L710 38 L717 49',class:'map-compass'}),svg('text',{x:710,y:27,'text-anchor':'middle',class:'map-region'},'北'));
- for(const {state,x,y,description,uncertain} of snapshot.points){
+ for(const {state,x,y,description,uncertain} of points){
  const active=marked.has(state),selected=state===mapState,g=svg('g',{class:'map-node'+(active?' event':'')+(selected?' selected':'')+(uncertain?' uncertain':''),transform:'translate('+x+' '+y+')'});
  g.append(svg('circle',{r:22,class:'map-dot'}),svg('text',{y:1,'text-anchor':'middle','dominant-baseline':'middle',class:'map-name'},state));
  const terms=activeTerms(state,current);
@@ -118,7 +121,7 @@ function renderAtlas(){
   g.append(label);
  }
  g.append(svg('title',{},state+'：'+description));svgButton(g,state+'，'+description+(active?'，本年選錄事件相關':''),()=>{mapState=state;renderAtlas();});root.append(g);}
- const point=snapshot.points.find(p=>p.state===mapState),terms=activeTerms(mapState,current);
+ const point=points.find(p=>p.state===mapState),terms=activeTerms(mapState,current);
  detail.append(el('p',yearLabel(current)+' · '+mapState,'eyebrow'),el('h3',mapState+'｜'+point.description),el('p',snapshot.notes,'explore-note'),el('p',terms.length?'君位（試錄）：'+terms.map(t=>reignLabel(t,current)).join('、'):'君位尚未試錄。','explore-note'));
  for(const t of terms)detail.append(makeButton('查看 '+t.person,()=>selectPerson(t.person,true)));
  for(const story of stories){
@@ -165,21 +168,64 @@ function renderNetwork(){
 }
 
 function renderChart(){
- const root=$('reignChart');root.replaceChildren();const windowYears=chartWindow(succession,current),width=windowYears.length;
+ const root=$('reignChart');root.replaceChildren();const windowYears=chartWindow({...succession,states:yearbook},current),width=windowYears.length;
  const lo=windowYears[0],hi=windowYears.at(-1);$('reignChartRange').textContent=yearLabel(lo)+'—'+yearLabel(hi)+'；交替年可並列';
  root.style.gridTemplateColumns='54px repeat('+width+',minmax(19px,1fr))';root.style.minWidth=(54+width*21)+'px';
- let row=2;const layouts=succession.states.map(s=>({state:s.state,...chartLanes(s.terms,windowYears)})).filter(s=>s.rows.length);
+ let row=2;const layouts=yearbook.map(s=>({state:s.state,...chartLanes(s.terms,windowYears)})).filter(s=>s.rows.length);
  for(const [i,y] of windowYears.entries())if(i===0||i===width-1||y%5===0){const x=el('span',String(Math.abs(y)),'chart-year');x.style.gridColumn=String(i+2);x.style.gridRow='1';root.append(x);}
  for(const s of layouts){const label=el('span',s.state,'chart-label');label.style.gridRow=row+' / '+(row+s.lanes);label.style.gridColumn='1';root.append(label);
   for(const {term:t,lane,first,last} of s.rows){const x=makeButton(t.label,()=>{selectYear(windowYears[first]);selectPerson(t.person,false);});x.className='reign-band'+(current>=t.from&&current<=t.to?' active':'');x.style.gridRow=String(row+lane);x.style.gridColumn=(first+2)+' / '+(last+3);x.title=t.person+'（'+yearLabel(t.from)+'—'+yearLabel(t.to)+'，試錄區段）';x.setAttribute('aria-label',x.title);root.append(x);}row+=s.lanes;
  }
  const selected=windowYears.indexOf(current);if(selected>=0){const marker=el('div',undefined,'reign-marker');marker.style.gridColumn=String(selected+2);marker.style.gridRow='1 / '+row;root.append(marker);}
 }
+// 固定國別次序；更替年舊君在上、新君在下，翌年以實際位置差向上接替。
+let previousRulerYear=null;
+function renderRulers(){
+ const root=$('rulers'),covered=yearbook.some(s=>activeTerms(s.state,current).length);
+ const adjacent=previousRulerYear!==null&&Math.abs(previousRulerYear-current)===1;
+ const animate=adjacent&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const past=new Map(),oldStates=new Map();
+ if(animate){
+  for(const cell of root.querySelectorAll('.ruler-state')){
+   const oldKeys=[];
+   for(const b of cell.querySelectorAll('[data-ruler-key]')){
+    const key=b.dataset.rulerKey;oldKeys.push(key);
+    past.set(key,b.getBoundingClientRect().top-cell.getBoundingClientRect().top);
+   }
+   oldStates.set(cell.dataset.state,oldKeys);
+  }
+ }
+ const scroll=root.scrollLeft;
+ root.replaceChildren();
+ $('yearStatus').textContent=covered?'當年君位・《史記》年表國別（空白為尚未試錄；換君年依序上下列示）':'此年在列國君位試錄範圍之外，仍可閱讀年表記事。';
+ if(covered)for(const state of yearbookStatesAt(succession,current)){
+  const terms=activeTerms(state,current),cell=el('div',undefined,'ruler-state');
+  cell.dataset.state=state;cell.append(el('b',state));
+  const stack=el('div',undefined,'ruler-terms');
+  if(!terms.length){const missing=el('span','—','ruler-missing');missing.title='君位尚未試錄';stack.append(missing);}
+  for(const t of terms){const button=makeButton(reignLabel(t,current),()=>selectPerson(t.person,true));
+   button.dataset.rulerKey=state+'|'+t.person+'|'+t.from;
+   button.disabled=!people.some(x=>x.name===t.person);
+   stack.append(button);
+  }
+  cell.append(stack);root.append(cell);
+ }
+ root.scrollLeft=scroll;
+ if(animate)for(const cell of root.querySelectorAll('.ruler-state')){
+  const old=oldStates.get(cell.dataset.state);if(!old)continue;
+  const buttons=[...cell.querySelectorAll('[data-ruler-key]')],keys=buttons.map(b=>b.dataset.rulerKey);
+  if(!old.length||old.join('|')===keys.join('|'))continue;
+  for(const b of buttons){
+   const before=past.get(b.dataset.rulerKey),after=b.getBoundingClientRect().top-cell.getBoundingClientRect().top;
+   const dy=before===undefined?(current>previousRulerYear?12:-12):before-after;
+   if(Math.abs(dy)>1&&typeof b.animate==='function')b.animate([{transform:'translateY('+dy+'px)',opacity:before===undefined?0:1},{transform:'translateY(0)',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.75,.25,1)'});
+  }
+ }
+ previousRulerYear=current;
+}
 function renderYear(){
 const data=timeline.entries[current]||{};yearInput.value=current;jump.value=Math.abs(current);$('yearLabel').textContent=yearLabel(current);$('era').textContent=data.era||'尚未編入史書紀年';const ix=years.indexOf(current);$('prev').disabled=ix===0;$('next').disabled=ix===years.length-1;
-const rulers=$('rulers');rulers.replaceChildren();const covered=states.some(state=>activeTerms(state,current).length);
-$('yearStatus').textContent=covered?'當年君位（試錄；紀年依本站正文及《史記》年表，換君之年未改元者標即位）':'此年在列國君位試錄範圍之外，仍可閱讀年表記事。';
-if(covered)for(const state of states){const terms=activeTerms(state,current);if(!terms.length)continue;const d=el('div',undefined,'ruler-state');d.append(el('b',state));for(const t of terms){const button=makeButton(reignLabel(t,current),()=>selectPerson(t.person,true));button.disabled=!people.some(x=>x.name===t.person);d.append(button);}rulers.append(d);}
+renderRulers();
 renderChart();renderAtlas();
 const list=$('eventList');list.replaceChildren();const lines=(data.event||'').split(/\n/).map(s=>s.trim()).filter(Boolean);$('count').textContent=lines.length+' 條記事';if(!lines.length)list.append(el('p','本年記事尚未編錄。'));else for(const line of lines)list.append(el('p',line));
 const links=$('yearLinks');links.replaceChildren();const a=el('a','在完整年表查看本年 →');a.href='./timeline.html?year='+current;links.append(a);const b=el('a','查詢史事索引 →');b.href='./events.html#event-year-'+(current<0?'bce-'+(-current):'ce-'+current);if(timeline.entries[current]?.event?.trim())links.append(b);

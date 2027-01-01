@@ -161,12 +161,21 @@ const badRelations=structuredClone(relationshipData);if(badRelations.relations.l
 for(const name of ['assets/relationships.mjs','assets/people.js']){const p=spawnSync(process.execPath,['--check',path.join(root,name)],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);}
 console.log('PASS: '+relationships.length+' shared relationship records, '+relationshipPeople.length+' person graph layouts.');
 
-import {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows} from '../assets/succession.mjs';
+import {validateSuccession,reignLabel,atYear,chartWindow,chartLanes,successionRows,yearbookSeries,yearbookStatesAt} from '../assets/succession.mjs';
 const successionFixture=validateSuccession(JSON.parse(read('assets/succession-data.json')),relationshipPeople);
 const wei={state:'測試衛',terms:[{label:'惠公',person:'衛惠公',from:-688,to:-688,eraStart:-699,overrides:{'-688':'惠公十三年（復位）'}}]},zheng={state:'測試鄭',terms:[{label:'昭公',person:'鄭昭公',from:-701,to:-701,eraStart:-696,overrides:{'-701':'昭公（即位）'}},{label:'昭公',person:'鄭昭公',from:-697,to:-695,eraStart:-696,overrides:{'-697':'昭公（復位）'}}]};
 assert.ok(atYear(wei,-688).some(t=>reignLabel(t,-688)==='惠公十三年（復位）'));
 assert.ok(atYear(zheng,-697).some(t=>reignLabel(t,-697)==='昭公（復位）'));
 assert.ok(successionRows(zheng).some(r=>r.returned&&r.term.person==='鄭昭公'));
+const orderedYearbook=['周','魯','齊','晉','曲沃','秦','楚','宋','衛','陳','蔡','曹','鄭','燕'];
+assert.deepEqual(yearbookSeries(successionFixture).map(s=>s.state),orderedYearbook);
+assert.deepEqual(yearbookStatesAt(successionFixture,-678),orderedYearbook);
+assert.deepEqual(yearbookStatesAt(successionFixture,-677),orderedYearbook.filter(s=>s!=='曲沃'));
+const qinYearbook=successionFixture.states.find(s=>s.state==='秦'),yanYearbook=successionFixture.states.find(s=>s.state==='燕');
+assert.deepEqual(atYear(qinYearbook,-678).map(t=>reignLabel(t,-678)),['武公二十年','德公（即位）']);
+assert.deepEqual(atYear(qinYearbook,-677).map(t=>reignLabel(t,-677)),['德公元年']);
+assert.deepEqual(atYear(yanYearbook,-678).map(t=>reignLabel(t,-678)),['莊公十三年']);
+assert.deepEqual(atYear(yanYearbook,-711).map(t=>reignLabel(t,-711)),['穆侯十八年','宣侯（即位）']);
 const sampleYears=chartWindow(successionFixture,-707);assert.ok(sampleYears.length>=1&&sampleYears.length<=35);
 for(const s of successionFixture.states){const l=chartLanes(s.terms,sampleYears);for(const r of l.rows)assert.ok(r.first>=0&&r.last>=r.first&&r.lane<l.lanes);}
 const future=structuredClone(successionFixture);future.states.push({state:'測試',terms:[{label:'測試君',person:relationshipPeople[0].name,from:-2,to:2,eraStart:-2,overrides:{}}]});validateSuccession(future,relationshipPeople);
@@ -179,6 +188,13 @@ import {paths as catalogPaths,validateCatalog,applyBundle,equal as catalogEqual}
 const catalog=Object.fromEntries(Object.entries(catalogPaths).map(([k,p])=>[k,JSON.parse(read(p))]));
 validateCatalog(catalog);const maps=validateMaps(catalog.maps);
 for(const s of maps.snapshots)assert.equal(snapshotAt(maps,s.from),s);
+for(const y of [-722,-688,-687,-678,-677]){
+ const actual=snapshotAt(maps,y).points.map(p=>p.state).sort();
+ assert.deepEqual(actual,yearbookStatesAt(successionFixture,y).sort(),'map yearbook roster '+y);
+}
+assert.ok(/\.ruler-overview\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/.test(read('assets/explore.css')),'overview must remain a single horizontally scrollable row');
+assert.ok(read('assets/explore.js').includes("prefers-reduced-motion: reduce"),'succession animation must respect reduced motion');
+
 const mapFixture={version:1,snapshots:[{id:'test-map',title:'測試圖',from:-722,to:-688,notes:'測試用',points:[{state:'測試',x:380,y:250,description:'測試示意',uncertain:true}]}]};assert.equal(snapshotAt(mapFixture,-841),null);const overlap=structuredClone(mapFixture);overlap.snapshots.push({...structuredClone(mapFixture.snapshots[0]),id:'overlap'});assert.throws(()=>validateMaps(overlap),/overlapping/);
 const sample=structuredClone(catalog.people);sample[0].bio+='（測試）';const bundle={version:1,changes:{people:{base:catalog.people,value:sample}}};
 assert.equal(applyBundle(catalog,bundle).people[0].bio,sample[0].bio);assert.ok(!catalogEqual(catalog.people,sample));
