@@ -198,7 +198,8 @@ validateCatalog(catalog);const maps=validateMaps(catalog.maps);
 for(const s of maps.snapshots)assert.equal(snapshotAt(maps,s.from),s);
 for(const s of maps.snapshots){
  const p=Object.fromEntries(s.points.map(p=>[p.state,p]));
- assert.ok(p['秦'].x<p['周'].x-50&&p['秦'].x>=25,'Qin west of the Zhou domain');
+ assert.ok(p['秦'].x<=p['周'].x-170&&p['秦'].x>=50,'Qin clearly separated from the eastern Zhou royal domain, with room for centered labels');
+ assert.ok(p['鄭'].x>=p['周'].x+80,'Zheng east of the relocated Zhou royal domain');
  assert.ok(p['燕'].y<p['齊'].y-30&&p['燕'].y>=25,'Yan lies farther north than Qi');
 }
 for(const y of [-722,-688,-687,-678,-677]){
@@ -206,6 +207,7 @@ for(const y of [-722,-688,-687,-678,-677]){
  assert.deepEqual(actual,yearbookStatesAt(successionFixture,y).sort(),'map yearbook roster '+y);
 }
 assert.ok(/\.ruler-overview\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/.test(read('assets/explore.css')),'overview must remain a single horizontally scrollable row');
+assert.ok(read('assets/explore.js').includes("label.append(svg('tspan',{x:0,dy:i?14:0},reignLabel(t,current)))"),'map reign labels must be centered under their state markers');
 assert.ok(read('assets/explore.js').includes("prefers-reduced-motion: reduce"),'succession animation must respect reduced motion');
 
 const mapFixture={version:1,snapshots:[{id:'test-map',title:'測試圖',from:-722,to:-688,notes:'測試用',points:[{state:'測試',x:380,y:250,description:'測試示意',uncertain:true}]}]};assert.equal(snapshotAt(mapFixture,-841),null);const overlap=structuredClone(mapFixture);overlap.snapshots.push({...structuredClone(mapFixture.snapshots[0]),id:'overlap'});assert.throws(()=>validateMaps(overlap),/overlapping/);

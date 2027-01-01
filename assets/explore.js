@@ -117,8 +117,7 @@ function renderAtlas(){
  const terms=activeTerms(state,current);
  if(terms.length){
   const label=svg('text',{y:37,'text-anchor':'middle',class:'map-ruler'});
-  const labelX=Math.max(0,50-x); // keep western-edge reign labels inside the map
-  terms.forEach((t,i)=>label.append(svg('tspan',{x:labelX,dy:i?14:0},reignLabel(t,current))));
+  terms.forEach((t,i)=>label.append(svg('tspan',{x:0,dy:i?14:0},reignLabel(t,current))));
   g.append(label);
  }
  g.append(svg('title',{},state+'：'+description));svgButton(g,state+'，'+description+(active?'，本年選錄事件相關':''),()=>{mapState=state;renderAtlas();});root.append(g);}

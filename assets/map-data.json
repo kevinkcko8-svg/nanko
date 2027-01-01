@@ -23,14 +23,14 @@
         },
         {
           "state": "周",
-          "x": 92,
+          "x": 232,
           "y": 185,
-          "description": "王畿／洛邑一帶",
+          "description": "東周王畿；洛邑（今河南洛陽）一帶",
           "uncertain": false
         },
         {
           "state": "鄭",
-          "x": 243,
+          "x": 320,
           "y": 205,
           "description": "新鄭一帶",
           "uncertain": false
@@ -93,7 +93,7 @@
         },
         {
           "state": "秦",
-          "x": 32,
+          "x": 55,
           "y": 230,
           "description": "關中西部一帶；僅示意秦國區域，不標定各年都邑",
           "uncertain": false
@@ -130,14 +130,14 @@
         },
         {
           "state": "周",
-          "x": 92,
+          "x": 232,
           "y": 185,
-          "description": "王畿／洛邑一帶",
+          "description": "東周王畿；洛邑（今河南洛陽）一帶",
           "uncertain": false
         },
         {
           "state": "鄭",
-          "x": 243,
+          "x": 320,
           "y": 205,
           "description": "新鄭一帶",
           "uncertain": false
@@ -193,7 +193,7 @@
         },
         {
           "state": "秦",
-          "x": 32,
+          "x": 55,
           "y": 230,
           "description": "雍、平陽一帶；前677年秦德公居雍",
           "uncertain": false
@@ -230,14 +230,14 @@
         },
         {
           "state": "周",
-          "x": 92,
+          "x": 232,
           "y": 185,
-          "description": "王畿／洛邑一帶",
+          "description": "東周王畿；洛邑（今河南洛陽）一帶",
           "uncertain": false
         },
         {
           "state": "鄭",
-          "x": 243,
+          "x": 320,
           "y": 205,
           "description": "新鄭一帶",
           "uncertain": false
@@ -293,7 +293,7 @@
         },
         {
           "state": "秦",
-          "x": 32,
+          "x": 55,
           "y": 230,
           "description": "雍、平陽一帶；前677年秦德公居雍",
           "uncertain": false
