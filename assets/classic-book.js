@@ -103,10 +103,10 @@ function update(){
  try{
   if(!active()){restore();return;}
   coverPage();font();
-  const folios=new Map();
+  // Each reader page represents one entry. Continue across its sections.
+  let nextFolio=1;
   for(const p of prose)if(!p.hidden){
-   const section=p.closest('.reading-section'),start=folios.get(section)||1;
-   const count=paginate(p,start)||0;folios.set(section,start+count);
+   nextFolio+=paginate(p,nextFolio)||0;
   }
  }finally{busy=false;lastWidth=article?.clientWidth||0}
 }
