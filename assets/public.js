@@ -129,3 +129,6 @@ input.addEventListener('input',async()=>{
   }catch{if(current===sequence)summary.textContent='搜尋索引暫時無法載入，請重新輸入重試，或由完整目錄閱讀。';}
 });
 })();
+
+// Shared optional appearance on generated public pages.
+(()=>{const current=document.currentScript;if(!current)return;const s=document.createElement('script');s.src=new URL('classic-theme.js',current.src).href;document.head.append(s);})();
