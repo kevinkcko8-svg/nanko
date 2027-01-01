@@ -16,7 +16,7 @@ function apply(mode,save=false){
  selected=mode;
  if(mode==='classic'){
  root.setAttribute('data-nanko-theme','classic');
- if(!bookScript){bookScript=document.createElement('script');bookScript.src=new URL('classic-book.js?v=3',script.src).href;document.head.append(bookScript);}
+ if(!bookScript){bookScript=document.createElement('script');bookScript.src=new URL('classic-book.js?v=4',script.src).href;document.head.append(bookScript);}
  }else root.removeAttribute('data-nanko-theme');
  for(const [name,b] of buttons)b.setAttribute('aria-pressed',String(name===mode));
  if(save)try{localStorage.setItem(key,mode);}catch{}

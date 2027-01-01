@@ -131,4 +131,4 @@ input.addEventListener('input',async()=>{
 })();
 
 // Shared optional appearance on generated public pages.
-(()=>{const current=document.currentScript;if(!current)return;const s=document.createElement('script');s.src=new URL('classic-theme.js?v=3',current.src).href;document.head.append(s);})();
+(()=>{const current=document.currentScript;if(!current)return;const s=document.createElement('script');s.src=new URL('classic-theme.js?v=4',current.src).href;document.head.append(s);})();
