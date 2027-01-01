@@ -176,6 +176,14 @@ assert.deepEqual(atYear(qinYearbook,-678).map(t=>reignLabel(t,-678)),['武公二
 assert.deepEqual(atYear(qinYearbook,-677).map(t=>reignLabel(t,-677)),['德公元年']);
 assert.deepEqual(atYear(yanYearbook,-678).map(t=>reignLabel(t,-678)),['莊公十三年']);
 assert.deepEqual(atYear(yanYearbook,-711).map(t=>reignLabel(t,-711)),['穆侯十八年','宣侯（即位）']);
+const labelsAt=(state,y)=>atYear(successionFixture.states.find(s=>s.state===state),y).map(t=>reignLabel(t,y));
+for(const [state,labels] of Object.entries({秦:['文公四十四年'],陳:['桓公二十三年'],蔡:['宣侯二十八年'],曹:['桓公三十五年']}))assert.deepEqual(labelsAt(state,-722),labels);
+for(const [state,y,labels] of [
+ ['秦',-716,['文公五十年','寧公（即位）']],['秦',-704,['寧公十二年','出子（即位）']],['秦',-698,['出子六年','武公（即位）']],
+ ['陳',-707,['桓公三十八年','厲公（即位）']],['陳',-700,['厲公七年','利公（即位）','莊公（即位）']],['陳',-693,['莊公七年','宣公（即位）']],
+ ['蔡',-715,['宣侯三十五年','桓侯（即位）']],['蔡',-695,['桓侯二十年','哀侯（即位）']],['曹',-702,['桓公五十五年','莊公（即位）']]
+])assert.deepEqual(labelsAt(state,y),labels);
+for(let y=-722;y<=-677;y++)for(const state of yearbookStatesAt(successionFixture,y))assert.ok(labelsAt(state,y).length,'unrecorded yearbook reign '+state+' '+y);
 const sampleYears=chartWindow(successionFixture,-707);assert.ok(sampleYears.length>=1&&sampleYears.length<=35);
 for(const s of successionFixture.states){const l=chartLanes(s.terms,sampleYears);for(const r of l.rows)assert.ok(r.first>=0&&r.last>=r.first&&r.lane<l.lanes);}
 const future=structuredClone(successionFixture);future.states.push({state:'測試',terms:[{label:'測試君',person:relationshipPeople[0].name,from:-2,to:2,eraStart:-2,overrides:{}}]});validateSuccession(future,relationshipPeople);
@@ -188,6 +196,11 @@ import {paths as catalogPaths,validateCatalog,applyBundle,equal as catalogEqual}
 const catalog=Object.fromEntries(Object.entries(catalogPaths).map(([k,p])=>[k,JSON.parse(read(p))]));
 validateCatalog(catalog);const maps=validateMaps(catalog.maps);
 for(const s of maps.snapshots)assert.equal(snapshotAt(maps,s.from),s);
+for(const s of maps.snapshots){
+ const p=Object.fromEntries(s.points.map(p=>[p.state,p]));
+ assert.ok(p['秦'].x<p['周'].x-50&&p['秦'].x>=25,'Qin west of the Zhou domain');
+ assert.ok(p['燕'].y<p['齊'].y-30&&p['燕'].y>=25,'Yan lies farther north than Qi');
+}
 for(const y of [-722,-688,-687,-678,-677]){
  const actual=snapshotAt(maps,y).points.map(p=>p.state).sort();
  assert.deepEqual(actual,yearbookStatesAt(successionFixture,y).sort(),'map yearbook roster '+y);
